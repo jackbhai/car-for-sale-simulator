@@ -3,61 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Car For Sale Simulator — Open World Drive (Prototype)</title>
+<title>Car For Sale Simulator — Open World v2 (7km City)</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0f14; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color:#eef2f5; }
   #app { position:fixed; inset:0; }
   canvas.webgl { display:block; width:100%; height:100%; }
-  .glass { background:rgba(13,20,28,.72); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.12); border-radius:14px; }
-  /* top bar */
-  #topbar { position:absolute; top:10px; left:10px; right:10px; display:flex; gap:8px; align-items:flex-start; pointer-events:none; }
-  #title { padding:8px 12px; pointer-events:auto; }
-  #title b { font-size:15px; letter-spacing:.4px; }
-  #title span { display:block; font-size:11px; color:#9fb4c4; }
-  #picker { margin-left:auto; padding:8px; display:flex; gap:6px; pointer-events:auto; }
+  .glass { background:rgba(13,20,28,.74); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.12); border-radius:14px; }
+  button { font-family:inherit; }
+  /* ---------- top bar ---------- */
+  #topbar { position:absolute; top:8px; left:8px; right:8px; display:flex; gap:8px; align-items:center; pointer-events:none; z-index:6; }
+  #title { padding:7px 11px; pointer-events:auto; white-space:nowrap; }
+  #title b { font-size:14px; letter-spacing:.4px; }
+  #title span { display:block; font-size:10px; color:#9fb4c4; }
+  .chip { padding:7px 10px; font-size:12px; font-weight:700; pointer-events:auto; white-space:nowrap; }
+  .chip small { display:block; font-size:9px; color:#9fb4c4; font-weight:600; letter-spacing:.6px; }
+  #picker { margin-left:auto; padding:6px; display:flex; gap:5px; pointer-events:auto; }
   .carbtn { border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#e8eef3;
-    padding:8px 10px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; }
+    padding:7px 9px; border-radius:10px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; }
   .carbtn.sel { background:linear-gradient(135deg,#f5a623,#e67e22); color:#181206; border-color:transparent; }
-  /* speedo */
-  #hud { position:absolute; right:12px; bottom:118px; width:118px; padding:10px; text-align:center; pointer-events:none; }
-  #speed { font-size:38px; font-weight:800; line-height:1; }
-  #hud small { color:#9fb4c4; font-size:11px; letter-spacing:1px; }
+  .tbtn { border:1px solid rgba(255,255,255,.18); background:rgba(13,20,28,.74); color:#e8eef3;
+    padding:8px 10px; border-radius:10px; font-size:11px; font-weight:700; cursor:pointer; pointer-events:auto; white-space:nowrap; }
+  /* ---------- HUD common ---------- */
+  #hud { position:absolute; width:112px; padding:9px; text-align:center; pointer-events:none; z-index:5; }
+  #speed { font-size:36px; font-weight:800; line-height:1; }
+  #hud small { color:#9fb4c4; font-size:10px; letter-spacing:1px; }
   #gear { font-size:12px; color:#f5c15c; font-weight:700; margin-top:2px; }
-  #fuelbar { height:6px; background:rgba(255,255,255,.15); border-radius:3px; margin-top:8px; overflow:hidden; }
+  #fuelbar { height:6px; background:rgba(255,255,255,.15); border-radius:3px; margin-top:7px; overflow:hidden; }
   #fuel { height:100%; width:100%; background:linear-gradient(90deg,#e74c3c,#f39c12,#2ecc71); }
-  #dmg { font-size:11px; color:#ff9a8a; margin-top:6px; min-height:14px; }
-  /* minimap */
-  #minimap { position:absolute; left:12px; bottom:118px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.15); pointer-events:none; }
-  /* condition panel */
-  #cond { position:absolute; left:12px; top:86px; padding:10px 12px; width:196px; pointer-events:auto; }
-  #cond h4 { font-size:12px; letter-spacing:.6px; color:#cfe0ee; margin-bottom:6px; }
-  #cond label { font-size:11px; color:#9fb4c4; display:flex; justify-content:space-between; }
-  #cond input[type=range] { width:100%; margin:2px 0 8px; accent-color:#f5a623; }
-  #cond .row { display:flex; gap:6px; }
-  .mini { flex:1; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.07); color:#e8eef3;
-    padding:7px 4px; border-radius:9px; font-size:11px; font-weight:700; cursor:pointer; }
-  .mini:active { background:rgba(245,166,35,.5); }
-  /* controls */
-  #controls { position:absolute; left:0; right:0; bottom:0; height:110px; pointer-events:none; }
+  #dmg { font-size:10px; color:#ff9a8a; margin-top:5px; min-height:13px; }
+  #minimap { position:absolute; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.16); pointer-events:none; z-index:5; }
+  #district { position:absolute; padding:6px 10px; font-size:11px; font-weight:700; letter-spacing:.5px; pointer-events:none; z-index:5; }
+  /* ---------- controls ---------- */
+  #controls { position:absolute; inset:0; pointer-events:none; z-index:4; }
   .dc-btn { position:absolute; pointer-events:auto; border:1px solid rgba(255,255,255,.25); color:#fff;
     background:rgba(16,24,32,.66); backdrop-filter:blur(6px); border-radius:16px; font-weight:800;
-    display:flex; align-items:center; justify-content:center; user-select:none; touch-action:none; }
-  .dc-btn.on { background:rgba(245,166,35,.75); color:#181206; }
-  .dc-left  { left:14px;  bottom:26px; width:64px; height:64px; font-size:22px; }
-  .dc-right { left:92px;  bottom:26px; width:64px; height:64px; font-size:22px; }
-  .dc-hb    { left:170px; bottom:30px; width:56px; height:56px; font-size:11px; border-radius:50%; }
-  .dc-brk   { right:96px; bottom:26px; width:66px; height:66px; font-size:12px; background:rgba(120,26,20,.6); }
-  .dc-gas   { right:14px; bottom:20px; width:74px; height:78px; font-size:13px; background:rgba(20,110,55,.55); }
-  /* toast + prompt + drag */
-  #toast { position:absolute; left:50%; top:64px; transform:translateX(-50%); padding:10px 18px; font-size:14px;
-    font-weight:700; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
-  #prompt { position:absolute; left:50%; bottom:132px; transform:translateX(-50%); padding:12px 16px; text-align:center;
-    display:none; pointer-events:auto; }
+    display:flex; align-items:center; justify-content:center; user-select:none; touch-action:none; z-index:4; }
+  .dc-btn.on { background:rgba(245,166,35,.78); color:#181206; }
+  .dc-gas { background:rgba(20,110,55,.55); } .dc-brk { background:rgba(120,26,20,.6); }
+  /* steering wheel */
+  .dc-wheel { position:absolute; pointer-events:auto; touch-action:none; user-select:none; z-index:4; cursor:grab; }
+  .dc-wheel-rim { position:absolute; inset:0; border-radius:50%; border:13px solid #22262c;
+    background:radial-gradient(circle at 50% 42%, #3a4149 0 26%, #14181d 27% 100%);
+    box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.08); }
+  .dc-spoke { position:absolute; left:50%; top:50%; width:9px; height:46%; background:#22262c; border-radius:4px; transform-origin:50% 0; }
+  .dc-sp1 { transform:translateX(-50%) rotate(90deg); } .dc-sp2 { transform:translateX(-50%) rotate(210deg); }
+  .dc-sp3 { transform:translateX(-50%) rotate(330deg); }
+  .dc-hub { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:34%; height:34%; border-radius:50%;
+    background:linear-gradient(135deg,#f5a623,#e67e22); color:#181206; font-weight:900; font-size:12px;
+    display:flex; align-items:center; justify-content:center; }
+  body[data-steer="wheel"] .dc-left, body[data-steer="wheel"] .dc-right { display:none; }
+  body[data-steer="buttons"] .dc-wheel { display:none; }
+  /* ---------- LANDSCAPE layout ---------- */
+  body[data-orient="landscape"] #minimap { left:12px; top:64px; width:172px; height:172px; }
+  body[data-orient="landscape"] #district { left:12px; top:244px; }
+  body[data-orient="landscape"] #hud { right:14px; bottom:118px; }
+  body[data-orient="landscape"] .dc-wheel { left:30px; bottom:24px; width:172px; height:172px; }
+  body[data-orient="landscape"] .dc-left { left:26px; bottom:44px; width:66px; height:66px; font-size:22px; }
+  body[data-orient="landscape"] .dc-right { left:106px; bottom:44px; width:66px; height:66px; font-size:22px; }
+  body[data-orient="landscape"] .dc-hb { left:196px; bottom:52px; width:56px; height:56px; font-size:11px; border-radius:50%; }
+  body[data-orient="landscape"] .dc-gas { right:22px; bottom:22px; width:78px; height:84px; font-size:13px; }
+  body[data-orient="landscape"] .dc-brk { right:118px; bottom:28px; width:68px; height:68px; font-size:12px; }
+  body[data-orient="landscape"] #prompt { bottom:24px; }
+  body[data-orient="landscape"] #dragbar { top:64px; right:10px; }
+  /* ---------- PORTRAIT layout ---------- */
+  body[data-orient="portrait"] #minimap { left:10px; top:62px; width:106px; height:106px; }
+  body[data-orient="portrait"] #district { left:10px; top:174px; }
+  body[data-orient="portrait"] #hud { right:10px; top:62px; bottom:auto; width:100px; }
+  body[data-orient="portrait"] .dc-wheel { left:16px; bottom:18px; width:132px; height:132px; }
+  body[data-orient="portrait"] .dc-left { left:14px; bottom:34px; width:58px; height:58px; font-size:20px; }
+  body[data-orient="portrait"] .dc-right { left:84px; bottom:34px; width:58px; height:58px; font-size:20px; }
+  body[data-orient="portrait"] .dc-hb { left:156px; bottom:40px; width:50px; height:50px; font-size:10px; border-radius:50%; }
+  body[data-orient="portrait"] .dc-gas { right:14px; bottom:18px; width:70px; height:76px; font-size:12px; }
+  body[data-orient="portrait"] .dc-brk { right:98px; bottom:22px; width:62px; height:62px; font-size:11px; }
+  body[data-orient="portrait"] #prompt { bottom:172px; }
+  body[data-orient="portrait"] #dragbar { top:176px; right:10px; }
+  body[data-orient="portrait"] #picker { display:none; }
+  body[data-orient="portrait"] #title span { display:none; }
+  /* ---------- prompt / toast / drag ---------- */
+  #toast { position:absolute; left:50%; top:60px; transform:translateX(-50%); padding:10px 18px; font-size:14px;
+    font-weight:700; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; z-index:9; }
+  #prompt { position:absolute; left:50%; transform:translateX(-50%); padding:12px 16px; text-align:center;
+    display:none; pointer-events:auto; z-index:7; }
   #prompt b { font-size:15px; } #prompt span { display:block; font-size:11px; color:#9fb4c4; margin:3px 0 8px; }
   #enterBtn { background:linear-gradient(135deg,#f5a623,#e67e22); border:none; color:#181206; font-weight:800;
     padding:9px 22px; border-radius:10px; font-size:13px; cursor:pointer; }
-  #dragbar { position:absolute; top:64px; right:10px; padding:8px; display:flex; flex-direction:column; gap:6px; pointer-events:auto; }
+  #dragbar { position:absolute; padding:8px; display:flex; flex-direction:column; gap:6px; pointer-events:auto; z-index:6; }
   #dragBtn { background:linear-gradient(135deg,#8e44ad,#6c3483); border:none; color:#fff; font-weight:800;
     padding:10px 14px; border-radius:11px; font-size:12px; cursor:pointer; }
   #lights { display:none; gap:7px; justify-content:center; padding:9px 12px; }
@@ -65,26 +96,63 @@
   .dl.amber { background:#ffb300; box-shadow:0 0 14px #ffb300; }
   .dl.green { background:#2ecc71; box-shadow:0 0 14px #2ecc71; }
   #dragres { display:none; padding:10px 14px; font-size:13px; text-align:center; line-height:1.5; }
-  #smoke { position:absolute; left:50%; bottom:200px; transform:translateX(-50%); font-size:11px; color:#ffb3a7; pointer-events:none; }
-  @media (max-width:520px){ #cond{ display:none; } #cond.show{ display:block; } }
+  #smoke { position:absolute; left:50%; bottom:210px; transform:translateX(-50%); font-size:11px; color:#ffb3a7; pointer-events:none; z-index:5; }
+  /* ---------- settings popover ---------- */
+  #setpop { position:absolute; top:58px; right:8px; width:210px; padding:12px; display:none; z-index:11; pointer-events:auto; }
+  #setpop h4 { font-size:12px; letter-spacing:.6px; margin-bottom:8px; }
+  #setpop label { font-size:11px; color:#9fb4c4; display:block; margin:8px 0 3px; }
+  #setpop select { width:100%; padding:7px; border-radius:8px; background:#1c2836; color:#eef2f5; border:1px solid rgba(255,255,255,.2); }
+  #setpop input[type=range] { width:100%; accent-color:#f5a623; }
+  #setpop .row { display:flex; gap:6px; margin-top:9px; }
+  .mini { flex:1; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.07); color:#e8eef3;
+    padding:7px 4px; border-radius:9px; font-size:11px; font-weight:700; cursor:pointer; }
+  /* ---------- panels (market / showroom / garage / scrap) ---------- */
+  #panel { position:fixed; z-index:12; display:none; pointer-events:auto; overflow:hidden; flex-direction:column; }
+  body[data-orient="landscape"] #panel { top:0; right:0; bottom:0; width:392px; border-radius:0; }
+  body[data-orient="portrait"] #panel { left:0; right:0; bottom:0; max-height:64%; border-radius:16px 16px 0 0; }
+  #panel.open { display:flex; }
+  #pHead { padding:13px 15px 9px; border-bottom:1px solid rgba(255,255,255,.1); }
+  #pHead b { font-size:16px; }
+  #pHead span { display:block; font-size:11px; color:#f5c15c; margin-top:2px; font-weight:700; }
+  #pHead p { font-size:11px; color:#9fb4c4; margin-top:3px; line-height:1.45; }
+  #pClose { position:absolute; top:10px; right:12px; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.08); color:#fff; font-size:15px; cursor:pointer; }
+  #pList { overflow-y:auto; padding:10px 12px; flex:1; -webkit-overflow-scrolling:touch; }
+  .pitem { display:flex; gap:10px; align-items:center; padding:10px; margin-bottom:8px; border-radius:12px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); }
+  .pitem .inf { flex:1; min-width:0; }
+  .pitem .inf b { font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pitem .inf span { font-size:11px; color:#9fb4c4; display:block; margin-top:2px; }
+  .pitem .pr { text-align:right; }
+  .pitem .pr b { color:#f5c15c; font-size:13px; display:block; }
+  .buybtn { margin-top:5px; background:linear-gradient(135deg,#2ecc71,#1e9e57); border:none; color:#fff; font-weight:800;
+    padding:7px 14px; border-radius:9px; font-size:12px; cursor:pointer; }
+  .buybtn:disabled { background:rgba(255,255,255,.14); color:#8fa3b5; cursor:default; }
+  .buybtn.switch { background:linear-gradient(135deg,#3498db,#2471a3); }
+  #pFoot { padding:10px 12px; border-top:1px solid rgba(255,255,255,.1); display:flex; gap:8px; }
 </style>
 </head>
-<body>
+<body data-orient="landscape" data-steer="wheel">
 <div id="app">
   <div id="topbar">
-    <div id="title" class="glass"><b>OPEN WORLD — DRIVE</b><span>Prototype · Mini City 1.2 km · CFS-style physics</span></div>
+    <div id="title" class="glass"><b>OPEN WORLD v2</b><span>7 km City · GTA-style · CFS physics</span></div>
+    <div class="chip glass" id="walletChip">₹5,00,000<small>WALLET (DEMO)</small></div>
+    <div class="chip glass" id="spotChip">0 / 149<small>MODELS SPOTTED</small></div>
     <div id="picker" class="glass"></div>
+    <button class="tbtn" id="myCarsBtn">MY CARS</button>
+    <button class="tbtn" id="setBtn">SETTINGS</button>
   </div>
-  <div id="cond" class="glass">
-    <h4>CAR CONDITION (demo)</h4>
-    <label>Engine <span id="engV">100%</span></label>
+  <div id="setpop" class="glass">
+    <h4>SETTINGS</h4>
+    <label>Graphics Quality</label>
+    <select id="qSel"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
+    <label>Steering Control</label>
+    <select id="steerSel"><option value="wheel">Steering Wheel</option><option value="buttons">Buttons</option></select>
+    <label>Engine Condition <span id="engV">100%</span></label>
     <input type="range" id="engS" min="15" max="100" value="100">
-    <label>Brakes <span id="brkV">100%</span></label>
+    <label>Brake Condition <span id="brkV">100%</span></label>
     <input type="range" id="brkS" min="10" max="100" value="100">
-    <div class="row">
-      <button class="mini" id="camBtn">CAM: Chase</button>
-      <button class="mini" id="fuelBtn">Fuel Bharo</button>
-    </div>
+    <div class="row"><button class="mini" id="camBtn">CAM: Chase</button><button class="mini" id="fuelBtn">Fuel Bharo</button></div>
   </div>
   <div id="dragbar" class="glass">
     <button id="dragBtn">DRAG RACE (400m)</button>
@@ -93,11 +161,17 @@
   </div>
   <div id="toast" class="glass"></div>
   <div id="smoke"></div>
-  <div id="prompt" class="glass"><b id="pName"></b><span>Prototype me andar ka scene main game me khulega</span><button id="enterBtn">ENTER</button></div>
-  <canvas id="minimap" width="132" height="132"></canvas>
+  <div id="prompt" class="glass"><b id="pName"></b><span id="pSub"></span><button id="enterBtn">ENTER</button></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div id="district" class="glass">City Centre</div>
   <div id="hud" class="glass"><div id="speed">0</div><small>KM/H</small><div id="gear">D</div>
     <div id="fuelbar"><div id="fuel"></div></div><div id="dmg"></div></div>
   <div id="controls"></div>
+  <div id="panel" class="glass">
+    <div id="pHead"><b id="pTitle"></b><span id="pCount"></span><p id="pDesc"></p><button id="pClose">✕</button></div>
+    <div id="pList"></div>
+    <div id="pFoot"></div>
+  </div>
 </div>
 
 <script src="../cars-data.js"></script>
@@ -107,75 +181,119 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createCity, createDrivableCar, stepVehicle, DriveControls, createTraffic, createMinimap, createDragRace } from './drive.js';
+import { createCity, createDrivableCar, stepVehicle, DriveControls, createTraffic, createPedestrians, createMinimap, createDragRace, registerShell, districtAt } from './drive.js';
 
-var D = window.CFS_DATA;
+var D = window.CFS_DATA, MODELS = D.MODELS;
 var TEST = new URLSearchParams(location.search).has('test');
 var testLog = [];
 function tlog(s){ testLog.push(s); var el=document.getElementById('testout'); if(el) el.textContent = testLog.join('\n'); }
 if (TEST) { var pre = document.createElement('pre'); pre.id = 'testout';
   pre.style.cssText = 'position:absolute;z-index:99;left:4px;bottom:4px;font-size:10px;color:#0f0;background:rgba(0,0,0,.7);max-width:60%'; document.body.appendChild(pre); }
 
-// ---------- renderer / scene ----------
+/* ================= quality ================= */
+var QUALITY = (function () {
+  var saved = null; try { saved = localStorage.getItem('ow_quality'); } catch (e) {}
+  if (saved) return saved;
+  var weak = (navigator.hardwareConcurrency || 8) <= 4 || /Android [5-8]\b/.test(navigator.userAgent);
+  return weak ? 'Low' : ((navigator.hardwareConcurrency || 8) <= 6 ? 'Medium' : 'High');
+})();
+var QCONF = {
+  High:   { pr: Math.min(devicePixelRatio || 1, 2), shadow: true, shadowSize: 2048, traffic: 12, npc: 28, fog: [380, 1000] },
+  Medium: { pr: Math.min(devicePixelRatio || 1, 1.5), shadow: true, shadowSize: 1024, traffic: 9, npc: 20, fog: [320, 850] },
+  Low:    { pr: 1, shadow: false, shadowSize: 512, traffic: 6, npc: 12, fog: [200, 560] }
+};
+
+/* ================= renderer / scene ================= */
 var renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(TEST ? 1 : Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = !TEST;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.domElement.className = 'webgl';
 document.getElementById('app').prepend(renderer.domElement);
-
 var scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fc7e8);
-scene.fog = new THREE.Fog(0x9fc7e8, 260, 900);
-var camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2000);
-
+var camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2600);
 var sun = new THREE.DirectionalLight(0xffe3b3, 2.6);
-sun.position.set(180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
-sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
-sun.shadow.camera.far = 700;
+sun.shadow.camera.left = -95; sun.shadow.camera.right = 95;
+sun.shadow.camera.top = 95; sun.shadow.camera.bottom = -95;
+sun.shadow.camera.far = 750;
 scene.add(sun); scene.add(sun.target);
 scene.add(new THREE.HemisphereLight(0xbfd9ff, 0x77664a, 0.85));
 
-var city = createCity(THREE, scene);
-var traffic = createTraffic(THREE, scene, city, { count: 8 });
-var minimap = createMinimap(document.getElementById('minimap'), city);
+/* ================= spotted ================= */
+var spottedSet = new Set();
+function onSpot(name) {
+  if (!name || spottedSet.has(name)) return;
+  spottedSet.add(name);
+  document.getElementById('spotChip').firstChild.textContent = spottedSet.size + ' / ' + MODELS.length;
+}
 
-// ---------- car loading ----------
+/* ================= world ================= */
+var city = createCity(THREE, scene, { models: MODELS, chunkRadius: 2, onSpot: onSpot });
+var traffic = createTraffic(THREE, scene, city, { count: QCONF[QUALITY].traffic, models: MODELS, onSpot: onSpot });
+var npcs = createPedestrians(THREE, scene, city, { count: QCONF[QUALITY].npc });
+var minimap = createMinimap(document.getElementById('minimap'), city);
+function applyQuality() {
+  var q = QCONF[QUALITY];
+  renderer.setPixelRatio(TEST ? 1 : q.pr);
+  renderer.shadowMap.enabled = !TEST && q.shadow;
+  sun.castShadow = !TEST && q.shadow;
+  sun.shadow.mapSize.set(q.shadowSize, q.shadowSize);
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  scene.fog = new THREE.Fog(0x9fc7e8, q.fog[0], q.fog[1]);
+  document.getElementById('qSel').value = QUALITY;
+}
+applyQuality();
+
+/* ---- GLB shells background-load (traffic/parked/market GLB swap ke liye) ---- */
 var loader = new GLTFLoader();
+(function preloadShells() {
+  var seen = {}, files = [];
+  MODELS.forEach(function (m) { if (m.glb && !seen[m.glb]) { seen[m.glb] = 1; files.push(m.glb); } });
+  var done = 0;
+  files.forEach(function (f) {
+    loader.loadAsync('../models/' + f).then(function (gltf) {
+      registerShell(f, gltf.scene);
+      if (++done === files.length) { traffic.refreshVisuals(); city.refreshLots(); tlog('shells loaded ' + done); }
+    }).catch(function () { done++; });
+  });
+})();
+
+/* ================= player cars ================= */
+function findModel(part) { return MODELS.find(function (m) { return m.name.indexOf(part) >= 0; }); }
+var FLIP_GUESS = { 'jeep.glb': true, 'rx7.glb': true, 'sports2.glb': true };
+var STARTERS = [
+  { label: 'Thar 4x4', model: findModel('Thar'), color: 0x3f5a36 },
+  { label: 'Swift', model: findModel('Swift'), color: 0xb03a2e },
+  { label: 'RX-7', model: findModel('RX-7'), color: 0xf1c40f },
+  { label: 'Supra', model: findModel('GR Supra'), color: 0x2471a3 }
+];
+var myCars = STARTERS.map(function (s) { return { model: s.model, color: s.color, label: s.label }; });
+var wallet = 500000;
+function fmtW(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function updWallet() { document.getElementById('walletChip').firstChild.textContent = fmtW(wallet); }
+updWallet();
+function specsOf(m) {
+  return { weight: m.weight, bhp: m.bhp, topSpeed: m.topSpeed,
+    drivetrain: (m.drive === '4x4' || m.drive === 'AWD') ? 'AWD' : (m.drive || 'FWD'),
+    length: m.dims.L, width: m.dims.W };
+}
 function normalize(gltf, targetL, flip) {
   var g = gltf.scene;
   var box = new THREE.Box3().setFromObject(g);
   var size = box.getSize(new THREE.Vector3());
   var lenAxis = size.x > size.z ? 'x' : 'z';
   var len = Math.max(size.x, size.z);
-  var s = targetL / len;
-  g.scale.setScalar(s);
-  if (lenAxis === 'x') g.rotation.y = Math.PI / 2; // length -> Z axis (front -Z approx)
-  if (flip) g.rotation.y += Math.PI; // model ka front +Z tha — physics front -Z hai
+  g.scale.setScalar(targetL / len);
+  if (lenAxis === 'x') g.rotation.y = Math.PI / 2;
+  if (flip) g.rotation.y += Math.PI;
   var wrap = new THREE.Group(); wrap.add(g);
   var b2 = new THREE.Box3().setFromObject(wrap);
   g.position.y -= b2.min.y;
-  g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
+  g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
   return wrap;
-}
-function findModel(part) { return D.MODELS.find(function (m) { return m.name.indexOf(part) >= 0; }); }
-var CHOICES = [
-  { key: 'thar', label: 'Thar 4x4', model: findModel('Thar'), color: 0x3f5a36, flip: true },
-  { key: 'swift', label: 'Swift', model: findModel('Swift'), color: 0xb03a2e, flip: false },
-  { key: 'rx7', label: 'RX-7', model: findModel('RX-7'), color: 0xf1c40f, flip: true },
-  { key: 'supra', label: 'Supra', model: findModel('GR Supra'), color: 0x2471a3, flip: true }
-];
-var player = null, current = null;
-function specsOf(m) {
-  return { weight: m.weight, bhp: m.bhp, topSpeed: m.topSpeed,
-    drivetrain: (m.drive === '4x4' || m.drive === 'AWD') ? 'AWD' : (m.drive || 'FWD'),
-    length: m.dims.L, width: m.dims.W };
 }
 function paintCar(wrap, color) {
   wrap.traverse(function (o) {
@@ -184,45 +302,151 @@ function paintCar(wrap, color) {
     }
   });
 }
-async function loadCar(choice, x, z, heading) {
-  var m = choice.model;
+var player = null, currentOwned = 0;
+async function loadOwned(idx, x, z, heading) {
+  var own = myCars[idx]; if (!own) return null;
+  var m = own.model;
   var gltf = await loader.loadAsync('../models/' + m.glb);
-  var wrap = normalize(gltf, m.dims.L, choice.flip);
-  paintCar(wrap, choice.color);
+  var wrap = normalize(gltf, m.dims.L, !!FLIP_GUESS[m.glb]);
+  paintCar(wrap, own.color);
   var car = createDrivableCar(THREE, wrap, specsOf(m));
   car.reset(x, z, heading);
   scene.add(car.group);
+  currentOwned = idx;
   return car;
 }
-
-// opponent for drag (sports2 shell, Supra specs)
-var oppCar = null, drag = null;
-
-// ---------- UI ----------
 var picker = document.getElementById('picker');
-CHOICES.forEach(function (c, i) {
-  var b = document.createElement('button');
-  b.className = 'carbtn' + (i === 0 ? ' sel' : ''); b.textContent = c.label;
-  b.onclick = function () { switchCar(c, b); };
-  picker.appendChild(b);
-});
-async function switchCar(choice, btn) {
-  picker.querySelectorAll('.carbtn').forEach(function (x) { x.classList.remove('sel'); });
-  if (btn) btn.classList.add('sel');
-  var old = player;
-  var px = old ? old.group.position.x : -525, pz = old ? old.group.position.z : -500, ph = old ? old.heading : 0;
-  player = await loadCar(choice, px, pz, ph);
-  camPos.set(px + Math.sin(ph) * 8.5, 3.6, pz + Math.cos(ph) * 8.5);
-  applyCondition();
-  if (old) { scene.remove(old.group); }
-  current = choice;
-  toast(choice.model.name + ' ready hai');
+function renderPicker() {
+  picker.innerHTML = '';
+  STARTERS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'carbtn' + (myCars[currentOwned] && myCars[currentOwned].model === s.model ? ' sel' : '');
+    b.textContent = s.label;
+    b.onclick = function () { switchToOwned(myCars.findIndex(function (o) { return o.model === s.model; })); };
+    picker.appendChild(b);
+  });
 }
+async function switchToOwned(idx) {
+  if (idx < 0 || !myCars[idx] || idx === currentOwned && player) { closePanel(); return; }
+  var old = player;
+  var px = old ? old.group.position.x : -300, pz = old ? old.group.position.z : -240, ph = old ? old.heading : 0;
+  var fuel = old ? old.fuel : 1;
+  player = await loadOwned(idx, px, pz, ph);
+  if (player) { player.fuel = fuel; applyCondition(); }
+  if (old) scene.remove(old.group);
+  renderPicker(); closePanel();
+  toast(myCars[idx].model.name + ' — chalao!');
+}
+renderPicker();
+
+/* ================= toast / panels ================= */
 var toastEl = document.getElementById('toast'), toastT = null;
 function toast(msg, ms) {
   toastEl.textContent = msg; toastEl.style.opacity = 1;
   clearTimeout(toastT); toastT = setTimeout(function () { toastEl.style.opacity = 0; }, ms || 2400);
 }
+var panelEl = document.getElementById('panel'), currentPanel = null, nearDest = null;
+function esc(s) { return String(s).replace(/</g, '&lt;'); }
+function itemRow(it, kind) {
+  var m = it.model;
+  var btn;
+  if (it.locked) btn = '<button class="buybtn" disabled>LOCKED · L5</button>';
+  else if (it.sold) btn = '<button class="buybtn" disabled>SOLD ✓</button>';
+  else btn = '<button class="buybtn" data-buy="' + kind + '" data-id="' + m.id + '">' + fmtW(it.price) + ' · BUY</button>';
+  return '<div class="pitem"><div class="inf"><b>' + esc(m.name) + '</b><span>' +
+    m.fuel + ' · ' + m.bhp + ' bhp · ' + m.topSpeed + ' km/h · ' + m.drive + '</span></div>' +
+    '<div class="pr"><b>' + fmtW(it.price) + '</b>' + btn + '</div></div>';
+}
+function openPanel(kind) {
+  currentPanel = kind;
+  var T = document.getElementById('pTitle'), C = document.getElementById('pCount'),
+      Dp = document.getElementById('pDesc'), L = document.getElementById('pList'),
+      F = document.getElementById('pFoot');
+  F.innerHTML = '';
+  if (kind === 'market') {
+    T.textContent = 'CAR MARKET';
+    C.textContent = city.marketInventory.length + ' Normal Models · Lot me ' + city.market.cars.length + ' khadi hain';
+    Dp.textContent = 'Roz ke Indian models — saari 50 list yahi hai. Koi bhi kharido, turant My Cars me jud jayegi.';
+    L.innerHTML = city.marketInventory.map(function (it) { return itemRow(it, 'market'); }).join('');
+    F.innerHTML = '<button class="buybtn switch" id="rotM" style="flex:1">LOT KI NAYI ROWS DIKHAO (Rotate)</button>';
+    document.getElementById('rotM').onclick = function () { city.rotateMarket(); toast('Lot ki nayi cars aa gayi'); };
+  } else if (kind === 'showroom') {
+    var buyable = city.showroomInventory.filter(function (i) { return !i.locked; }).length;
+    T.textContent = 'SHOWROOM — ULTRA PREMIUM';
+    C.textContent = city.showroomInventory.length + ' Premium Models · ' + buyable + ' kharidne ke liye ready';
+    Dp.textContent = 'GT-R, 911, Huracán, Ferrari, Lamborghini, Rolls-Royce class — DB me jitne distinct ultra-premium nameplates hain, saare yahi hain.';
+    L.innerHTML = city.showroomInventory.map(function (it) { return itemRow(it, 'showroom'); }).join('');
+    F.innerHTML = '<button class="buybtn switch" id="rotS" style="flex:1">DISPLAY BADLO (Rotate)</button>';
+    document.getElementById('rotS').onclick = function () { city.rotateShowroom(); toast('Showroom display badal gaya'); };
+  } else if (kind === 'garage') {
+    T.textContent = 'CFS GARAGE';
+    C.textContent = 'My Cars: ' + myCars.length + ' · Damage: ' + (player ? player.damageTotal.toFixed(0) : 0) + '%';
+    Dp.textContent = 'Gaadi badlo ya damage repair karo. Repair: ₹150 per 1% damage.';
+    L.innerHTML = myCars.map(function (o, i) {
+      return '<div class="pitem"><div class="inf"><b>' + esc(o.model.name) + '</b><span>' +
+        o.model.bhp + ' bhp · ' + o.model.topSpeed + ' km/h</span></div><div class="pr">' +
+        (i === currentOwned ? '<button class="buybtn" disabled>CHAL RAHI HAI</button>' :
+          '<button class="buybtn switch" data-switch="' + i + '">SWITCH</button>') + '</div></div>';
+    }).join('');
+    var fee = player ? Math.ceil(player.damageTotal) * 150 : 0;
+    F.innerHTML = '<button class="buybtn" id="repBtn" style="flex:1" ' + (fee <= 0 ? 'disabled' : '') + '>REPAIR KARO · ' + fmtW(fee) + '</button>';
+    var rb = document.getElementById('repBtn');
+    if (rb) rb.onclick = function () {
+      if (wallet < fee) { toast('Paise kam hain!'); return; }
+      wallet -= fee; player.damageTotal = 0; updWallet(); toast('Gaadi repair ho gayi — damage 0%');
+      openPanel('garage');
+    };
+  } else if (kind === 'scrap') {
+    T.textContent = 'SCRAP YARD';
+    C.textContent = city.scrapDeals.length + ' Kabadi Deals';
+    Dp.textContent = 'Tooti-phooti sasti gaadiyan — main game me inhe restore karke bechna hi asli khel hai.';
+    L.innerHTML = city.scrapDeals.map(function (it) { return itemRow(it, 'scrap'); }).join('');
+  }
+  L.querySelectorAll('[data-buy]').forEach(function (b) {
+    b.onclick = function () { buyItem(b.getAttribute('data-buy'), b.getAttribute('data-id')); };
+  });
+  L.querySelectorAll('[data-switch]').forEach(function (b) {
+    b.onclick = function () { switchToOwned(+b.getAttribute('data-switch')); };
+  });
+  panelEl.classList.add('open');
+}
+function closePanel() { currentPanel = null; panelEl.classList.remove('open'); }
+document.getElementById('pClose').onclick = closePanel;
+document.getElementById('myCarsBtn').onclick = function () { currentPanel === 'garage' ? closePanel() : openPanel('garage'); };
+function buyItem(kind, id) {
+  var inv = kind === 'market' ? city.marketInventory : kind === 'showroom' ? city.showroomInventory : city.scrapDeals;
+  var it = inv.find(function (x) { return x.model.id === id; });
+  if (!it || it.sold || it.locked) return;
+  if (wallet < it.price) { toast('Wallet me paise kam hain — ' + fmtW(it.price) + ' chahiye'); return; }
+  wallet -= it.price; it.sold = true; updWallet();
+  myCars.push({ model: it.model, color: [0xb03a2e, 0x2471a3, 0xecf0f1, 0x2c3e50, 0xf39c12][myCars.length % 5], label: it.model.name });
+  if (kind !== 'scrap') city.refreshLots();
+  toast(it.model.name + ' kharid li! My Cars me mil gayi.');
+  openPanel(kind);
+}
+var promptEl = document.getElementById('prompt');
+document.getElementById('enterBtn').onclick = function () {
+  if (!nearDest) return;
+  if (nearDest.kind === 'petrol') { toast('Petrol pump — rukne se tank bharta hai'); return; }
+  openPanel(nearDest.kind);
+};
+
+/* ================= settings ================= */
+var setpop = document.getElementById('setpop');
+document.getElementById('setBtn').onclick = function () {
+  setpop.style.display = setpop.style.display === 'block' ? 'none' : 'block';
+};
+document.getElementById('qSel').onchange = function () {
+  QUALITY = this.value;
+  try { localStorage.setItem('ow_quality', QUALITY); } catch (e) {}
+  applyQuality(); // pixelRatio/shadow/fog turant; traffic/NPC density page reload par
+  toast('Quality: ' + QUALITY + ' apply ho gayi');
+};
+var steerSel = document.getElementById('steerSel');
+function setSteer(m) { document.body.dataset.steer = m; steerSel.value = m; }
+steerSel.onchange = function () { setSteer(this.value); toast('Steering: ' + (this.value === 'wheel' ? 'Wheel' : 'Buttons')); };
+try { var ss = localStorage.getItem('ow_steer'); if (ss) setSteer(ss); } catch (e) {}
+steerSel.addEventListener('change', function () { try { localStorage.setItem('ow_steer', this.value); } catch (e) {} });
 var engS = document.getElementById('engS'), brkS = document.getElementById('brkS');
 function applyCondition() {
   document.getElementById('engV').textContent = engS.value + '%';
@@ -235,15 +459,19 @@ var camModes = ['Chase', 'Far', 'Bonnet'], camIdx = 0;
 document.getElementById('camBtn').onclick = function () {
   camIdx = (camIdx + 1) % 3; this.textContent = 'CAM: ' + camModes[camIdx];
 };
-var promptEl = document.getElementById('prompt'), nearDest = null;
-document.getElementById('enterBtn').onclick = function () {
-  if (nearDest) toast(nearDest.name + ' — main game me ye scene khulega');
-  promptEl.style.display = 'none';
-};
 
-// ---------- drag race ----------
+/* ================= orientation ================= */
+function setOrient() {
+  document.body.dataset.orient = innerWidth >= innerHeight ? 'landscape' : 'portrait';
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', setOrient); setOrient();
+
+/* ================= drag race ================= */
+var oppCar = null, drag = null;
 var lightsEl = document.getElementById('lights'), dragres = document.getElementById('dragres');
-var L = [document.getElementById('l1'), document.getElementById('l2'), document.getElementById('l3')];
+var L3 = [document.getElementById('l1'), document.getElementById('l2'), document.getElementById('l3')];
 document.getElementById('dragBtn').onclick = async function () {
   if (!player) return;
   if (!oppCar) {
@@ -254,10 +482,10 @@ document.getElementById('dragBtn').onclick = async function () {
     scene.add(oppCar.group);
   }
   dragres.style.display = 'none'; lightsEl.style.display = 'flex';
-  L.forEach(function (x) { x.className = 'dl'; });
+  L3.forEach(function (x) { x.className = 'dl'; });
   drag = createDragRace(THREE, city, player, oppCar, {
     onLight: function (stage) {
-      L.forEach(function (x, i) { x.className = 'dl' + (stage > i ? (stage >= 3 ? ' green' : ' amber') : ''); });
+      L3.forEach(function (x, i) { x.className = 'dl' + (stage > i ? (stage >= 3 ? ' green' : ' amber') : ''); });
       if (stage >= 3) toast('GO! GO! GO!', 900);
     },
     onFinish: function (r) {
@@ -274,16 +502,16 @@ document.getElementById('dragBtn').onclick = async function () {
   toast('Drag race! Green light ka wait karo…');
 };
 
-// ---------- controls ----------
+/* ================= controls ================= */
 var controls = DriveControls(document.getElementById('controls'), {});
+var EMPTY_IN = { steer: 0, throttle: 0, brake: 0, handbrake: false };
 
-// ---------- smoke particles (drift / burnout / bad engine) ----------
-var smokePool = [];
-var smokeGeo = new THREE.SphereGeometry(0.5, 6, 5);
+/* ================= smoke ================= */
+var smokePool = [], smokeGeo = new THREE.SphereGeometry(0.5, 6, 5);
 for (var si = 0; si < 40; si++) {
-  var sm = new THREE.Mesh(smokeGeo, new THREE.MeshBasicMaterial({ color: 0xcccccc, transparent: true, opacity: 0 }));
-  sm.visible = false; scene.add(sm);
-  smokePool.push({ m: sm, life: 0 });
+  var sm2 = new THREE.Mesh(smokeGeo, new THREE.MeshBasicMaterial({ color: 0xcccccc, transparent: true, opacity: 0 }));
+  sm2.visible = false; scene.add(sm2);
+  smokePool.push({ m: sm2, life: 0 });
 }
 var smokeIdx = 0, smokeTimer = 0;
 function puff(pos, dark) {
@@ -298,153 +526,164 @@ function updateSmoke(dt) {
     p.life -= dt * 0.9;
     if (p.life <= 0) { p.m.visible = false; return; }
     p.m.position.y += dt * 1.6;
-    var s = 1 + (1 - p.life) * 2.4; p.m.scale.setScalar(s);
+    p.m.scale.setScalar(1 + (1 - p.life) * 2.4);
     p.m.material.opacity = p.life * 0.42;
   });
 }
 
-// ---------- main loop ----------
+/* ================= main loop ================= */
 var clock = new THREE.Clock();
-var camPos = new THREE.Vector3(0, 6, 12);
+var camPos = new THREE.Vector3(-300, 3.6, -231);
+var DIST_NAMES = { centre: 'City Centre', market: 'Car Market Area', rich: 'Rich Colony', industrial: 'Industrial · Scrap Area', residential: 'Residential Area', highway: 'Ring Road Highway' };
+var pumpCharge = 0;
 function animate() {
   requestAnimationFrame(animate);
   var dt = Math.min(clock.getDelta(), 0.05);
-  city.update(dt);
+  if (player) city.update(dt, player.group.position); else city.update(dt, null);
   if (player) {
-    var inp = controls.input;
+    var inp = currentPanel ? EMPTY_IN : controls.input;
     if (drag && drag.getState() === 'countdown') {
-      drag.update(dt, inp); // foul check
+      drag.update(dt, inp);
       stepVehicle(THREE, player, { steer: 0, throttle: 0, brake: 1, handbrake: false }, dt, null);
     } else {
       if (drag) drag.update(dt, inp);
-      var world = { colliders: city.colliders, bounds: 612,
-        traffic: traffic.cars.concat(oppCar ? [oppCar] : []) };
+      var world = { colliders: city.colliders, bounds: 3460,
+        traffic: traffic.cars.concat(oppCar ? [oppCar] : []), pedestrians: npcs.list };
       stepVehicle(THREE, player, inp, dt, world);
     }
-    // traffic
     traffic.update(dt, player.group.position);
-    // smoke emit
+    npcs.update(dt, player.group.position, player.speed);
     smokeTimer -= dt;
-    if (player.smokeLevel > 0.25 && smokeTimer <= 0) {
-      puff(player.group.position, player.condition.engine < 45);
-      smokeTimer = 0.05;
-    }
+    if (player.smokeLevel > 0.25 && smokeTimer <= 0) { puff(player.group.position, player.condition.engine < 45); smokeTimer = 0.05; }
     document.getElementById('smoke').textContent =
       player.condition.engine < 45 && inp.throttle > 0.3 ? 'Engine se dhuaan! Condition kharab hai — garage me repair karo' : '';
-    // damage / fuel HUD
     var kmh = player.getSpeedKmh();
     document.getElementById('speed').textContent = Math.round(kmh);
     document.getElementById('gear').textContent = player.speed < -0.3 ? 'R' : (kmh < 1 ? 'N' : 'D');
     document.getElementById('fuel').style.width = (player.fuel * 100) + '%';
     document.getElementById('dmg').textContent = player.damageTotal > 0.5 ?
-      'Damage: +' + player.damageTotal.toFixed(0) + '% (repair lagega)' : '';
-    // destinations
+      'Damage: +' + player.damageTotal.toFixed(0) + '% (garage me repair)' : '';
+    document.getElementById('district').textContent = DIST_NAMES[districtAt(player.group.position.x, player.group.position.z)] || '';
+    // destinations / prompt / petrol
     nearDest = null;
     for (var di = 0; di < city.destinations.length; di++) {
       var d = city.destinations[di];
       var dd = Math.hypot(player.group.position.x - d.x, player.group.position.z - d.z);
       if (dd < d.r) { nearDest = d; break; }
     }
-    if (nearDest && nearDest.name === 'PETROL PUMP' && player.fuel < 0.98) { player.fuel = Math.min(1, player.fuel + dt * 0.25); }
-    promptEl.style.display = nearDest ? 'block' : 'none';
-    if (nearDest) document.getElementById('pName').textContent = nearDest.name + ' — pahunche!';
+    if (nearDest && nearDest.kind === 'petrol' && player.fuel < 0.99 && kmh < 4) {
+      player.fuel = Math.min(1, player.fuel + dt * 0.25);
+      pumpCharge += dt * 200;
+      if (pumpCharge > 50) { wallet -= Math.floor(pumpCharge); pumpCharge = 0; updWallet(); }
+    }
+    var showPrompt = nearDest && kmh < 4 && !currentPanel;
+    promptEl.style.display = showPrompt ? 'block' : 'none';
+    if (showPrompt) {
+      document.getElementById('pName').textContent = nearDest.name;
+      document.getElementById('pSub').textContent = nearDest.kind === 'petrol' ? 'Rukne se tank bharta hai (₹800/full tak)' :
+        nearDest.kind === 'market' ? city.marketInventory.length + ' models bikne ke liye khade hain' :
+        nearDest.kind === 'showroom' ? city.showroomInventory.length + ' ultra premium models' :
+        nearDest.kind === 'garage' ? 'Car switch + damage repair' : 'Sasti kabadi deals';
+      document.getElementById('enterBtn').textContent = nearDest.kind === 'petrol' ? 'OK' : 'ENTER';
+    }
     // camera
     if (window.__freezeCam) { renderer.render(scene, camera); return; }
     var h = player.heading;
-    var back = camModes[camIdx] === 'Far' ? 13 : 8.5, up = camModes[camIdx] === 'Far' ? 5.5 : 3.6;
     if (camModes[camIdx] === 'Bonnet') {
       var fx = -Math.sin(h), fz = -Math.cos(h);
       camera.position.set(player.group.position.x + fx * 0.4, 1.25, player.group.position.z + fz * 0.4);
       camera.lookAt(player.group.position.x + fx * 20, 1.1, player.group.position.z + fz * 20);
     } else {
+      var back = camModes[camIdx] === 'Far' ? 13 : 8.5, up = camModes[camIdx] === 'Far' ? 5.5 : 3.6;
       var tx = player.group.position.x + Math.sin(h) * back, tz = player.group.position.z + Math.cos(h) * back;
       camPos.x += (tx - camPos.x) * Math.min(1, dt * 5);
       camPos.z += (tz - camPos.z) * Math.min(1, dt * 5);
       camPos.y += (up - camPos.y) * Math.min(1, dt * 5);
       camera.position.copy(camPos);
       camera.lookAt(player.group.position.x, 1.2, player.group.position.z);
-      // sun shadow follows player
       sun.position.set(player.group.position.x + 180, 260, player.group.position.z + 120);
       sun.target.position.copy(player.group.position);
     }
     minimap.draw(player.group.position, h, traffic.cars);
-    if (TEST) window.__owState = { x: player.group.position.x, z: player.group.position.z,
-      kmh: kmh, dmg: player.damageTotal, fuel: player.fuel };
+    window.__owState = { x: player.group.position.x, z: player.group.position.z, kmh: kmh,
+      dmg: player.damageTotal, fuel: player.fuel, chunks: city.chunksLoaded(),
+      chunkKeys: city.chunkKeys(), npcs: npcs.count(), npcPos: npcs.positions().slice(0, 3),
+      spotted: spottedSet.size, myCars: myCars.length, wallet: wallet,
+      steer: controls.input.steer, orient: document.body.dataset.orient, panel: currentPanel };
   }
   updateSmoke(dt);
   renderer.render(scene, camera);
 }
 
-addEventListener('resize', function () {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+/* ================= test hooks ================= */
+window.__ow = {
+  city: city, traffic: traffic, npcs: npcs, controls: controls,
+  player: function () { return player; },
+  spotted: function () { return spottedSet.size; },
+  myCars: function () { return myCars.length; },
+  wallet: function () { return wallet; },
+  openPanel: openPanel, closePanel: closePanel, panel: function () { return currentPanel; },
+  teleport: function (x, z) { if (player) { player.reset(x, z, 0); camPos.set(x, 3.6, z + 8.5); } },
+  setSteer: setSteer, buyItem: buyItem, switchToOwned: switchToOwned
+};
 
-// ---------- boot ----------
+/* ================= boot ================= */
 (async function () {
   var startIdx = +(new URLSearchParams(location.search).get('car') || 0);
-  picker.querySelectorAll('.carbtn').forEach(function (x, i) { x.classList.toggle('sel', i === startIdx); });
-  player = await loadCar(CHOICES[startIdx], -525, -500, 0);
-  camPos.set(-525, 3.6, -491.5);
-  applyCondition();
-  if (new URLSearchParams(location.search).has('debug')) {
-    var bb = new THREE.Box3().setFromObject(player.group);
-    document.title = 'CARBOX min=' + bb.min.toArray().map(function (v) { return v.toFixed(1); }).join(',') +
-      ' max=' + bb.max.toArray().map(function (v) { return v.toFixed(1); }).join(',');
-    camera.position.set(-515, 7, -488); camera.lookAt(-525, 1, -500);
-    window.__freezeCam = true;
-  }
-  toast('GARAGE ke paas ho — chalao! W/↑ = race, Space = drift');
-  tlog('boot ok, car=' + (player ? 'loaded' : 'FAIL'));
+  player = await loadOwned(startIdx, -300, -240, 0);
+  camPos.set(-300, 3.6, -231.5);
+  applyCondition(); renderPicker();
+  toast('GARAGE ke paas ho — 7km sheher khula hai, chalao!');
+  tlog('boot ok · chunks=' + city.chunksLoaded() + ' · market=' + city.marketInventory.length + ' · premium=' + city.showroomInventory.length);
   animate();
   if (TEST) {
-    // Deterministic physics test (headless rAF timing unreliable):
-    // 6 simulated seconds of full throttle, fixed dt, seedha stepVehicle se.
     setTimeout(async function () {
       try {
-        player.reset(-75, 400, 0);
-        var world = { colliders: city.colliders, bounds: 612, traffic: [] };
+        /* --- TEST 1: chunk-streaming drive (>600m, purane chunks unload) --- */
+        player.reset(0, 550, Math.PI); // south (+Z) ki taraf
+        var keys0 = city.chunkKeys().slice();
         var inp = { steer: 0, throttle: 1, brake: 0, handbrake: false };
-        for (var i = 0; i < 360; i++) stepVehicle(THREE, player, inp, 1 / 60, world);
-        var s = { x: +player.group.position.x.toFixed(1), z: +player.group.position.z.toFixed(1),
-          kmh: +player.getSpeedKmh().toFixed(1), dmg: player.damageTotal };
-        tlog('sim state ' + JSON.stringify(s));
-        var moved = Math.abs(s.z - 400);
-        var pass = moved > 60 && s.kmh > 40;
-        tlog(pass ? 'TEST PASS: 6s me ' + moved.toFixed(0) + 'm, top ' + s.kmh + ' km/h' : 'TEST FAIL moved=' + moved.toFixed(1));
-        document.title = 'OWTEST ' + (pass ? 'PASS' : 'FAIL');
-        // ---- drag race sim: countdown -> GO -> dono cars 400m ----
+        var w1 = { colliders: city.colliders, bounds: 3460, traffic: [] };
+        for (var i = 0; i < 2600; i++) {
+          w1.colliders = city.colliders;
+          stepVehicle(THREE, player, inp, 1 / 60, w1);
+          city.update(1 / 60, player.group.position);
+        }
+        var pos = player.group.position;
+        var keys1 = city.chunkKeys();
+        var startGone = keys1.indexOf('0,1') < 0 && keys1.indexOf('0,2') < 0;
+        var distOrigin = Math.hypot(pos.x, pos.z);
+        var pass1 = distOrigin > 600 && city.chunksLoaded() >= 9 && startGone && keys1.join() !== keys0.join();
+        tlog('chunk sim: pos=(' + pos.x.toFixed(0) + ',' + pos.z.toFixed(0) + ') dist=' + distOrigin.toFixed(0) +
+          ' chunks=' + city.chunksLoaded() + ' startChunkGone=' + startGone + ' kmh=' + player.getSpeedKmh().toFixed(0));
+        tlog(pass1 ? 'CHUNK PASS' : 'CHUNK FAIL');
+        /* --- TEST 2: drag race --- */
         var sm = findModel('GR Supra');
         var og = await loader.loadAsync('../models/' + sm.glb);
-        var ow2 = normalize(og, sm.dims.L);
+        var ow2 = normalize(og, sm.dims.L, true);
         var opp = createDrivableCar(THREE, ow2, specsOf(sm));
         scene.add(opp.group);
         var dragResult = null;
-        var dr = createDragRace(THREE, city, player, opp, {
-          onFinish: function (r) { dragResult = r; }
-        });
+        var dr = createDragRace(THREE, city, player, opp, { onFinish: function (r) { dragResult = r; } });
         dr.stage();
-        var w2 = { colliders: [], bounds: 612, traffic: [] };
+        var w2 = { colliders: [], bounds: 3460, traffic: [] };
         var steps = 0;
         while (dr.getState() !== 'done' && steps < 4000) {
           var st = dr.getState();
           var pin = st === 'countdown' ? { steer: 0, throttle: 0, brake: 1, handbrake: false }
                                        : { steer: 0, throttle: 1, brake: 0, handbrake: false };
           dr.update(1 / 60, pin);
-          if (st === 'racing') stepVehicle(THREE, player, pin, 1 / 60, w2);
-          else stepVehicle(THREE, player, pin, 1 / 60, w2);
+          stepVehicle(THREE, player, pin, 1 / 60, w2);
           steps++;
         }
-        tlog('dragstate=' + dr.getState() + ' steps=' + steps + ' pz=' + player.group.position.z.toFixed(0) + ' oz=' + opp.group.position.z.toFixed(0));
+        var pass2 = dragResult && dragResult.playerTime !== null && dragResult.oppTime !== null;
         tlog('drag ' + JSON.stringify(dragResult));
-        tlog(dragResult && dragResult.playerTime !== null && dragResult.oppTime !== null ?
-          'DRAG PASS (winner=' + dragResult.winner + ')' : 'DRAG FAIL');
-        document.title += dragResult && dragResult.playerTime !== null ? ' + DRAG PASS' : ' + DRAG FAIL';
+        tlog(pass2 ? 'DRAG PASS' : 'DRAG FAIL');
         scene.remove(opp.group);
-        // wapas garage spawn par
-        player.reset(-525, -500, 0);
-      } catch (e) { tlog('TEST ERROR ' + e.message); document.title = 'OWTEST ERROR'; }
-    }, 800);
+        document.title = 'OWTEST ' + (pass1 && pass2 ? 'PASS' : 'FAIL');
+        player.reset(-300, -240, 0);
+      } catch (e) { tlog('TEST ERROR ' + (e && e.message)); document.title = 'OWTEST ERROR'; }
+    }, 900);
   }
 })();
 </script>
