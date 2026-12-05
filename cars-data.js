@@ -127,7 +127,38 @@ window.CFS_DATA = (function () {
     ['vantage','Aston Martin Vantage (Import)','Aston Martin','sports2',39900000,3982,665,10,1.02,[[P,A,1,'V8']]],
     ['roma','Ferrari Roma (Import)','Ferrari','sports2',37600000,3855,620,10,1.04,[[P,A,1,'V8']]],
     ['mc720','McLaren 720S (Import)','McLaren','sports2',46500000,3994,720,9,1.03,[[P,A,1,'Performance']]],
-    ['huracan','Lamborghini Huracán','Lamborghini','sports2',37000000,5204,610,8,1.0,[[P,A,1,'EVO']], true]
+    ['huracan','Lamborghini Huracán','Lamborghini','sports2',37000000,5204,610,8,1.0,[[P,A,1,'EVO']], true],
+    ['chiron','Bugatti Chiron (Import)','Bugatti','sports2',210000000,7993,1500,4,1.05,[[P,A,1,'Sport W16']]],
+    ['jesko','Koenigsegg Jesko (Import)','Koenigsegg','sports2',280000000,5032,1600,4,1.02,[[P,A,1,'Absolut']]],
+    ['huayra','Pagani Huayra (Import)','Pagani','sports2',180000000,5980,730,5,1.03,[[P,A,1,'BC V12']]],
+    ['nevera','Rimac Nevera (EV) (Import)','Rimac','sports2',200000000,0,1914,0,1.0,[['Electric',A,1,'Quad Motor']]],
+    ['senna','McLaren Senna (Import)','McLaren','sports2',90000000,3994,800,6,1.06,[[P,A,1,'V8']]],
+    ['lt765','McLaren 765LT (Import)','McLaren','sports2',75000000,3994,765,6,1.04,[[P,A,1,'LT']]],
+    ['sf90','Ferrari SF90 Stradale','Ferrari','sports2',75000000,3990,1000,9,1.03,[[P,A,1,'Hybrid V8']]],
+    ['f812','Ferrari 812 Superfast','Ferrari','sports2',52000000,6496,800,6,1.04,[[P,A,1,'V12']]],
+    ['gtb296','Ferrari 296 GTB','Ferrari','sports2',54000000,2992,830,9,1.02,[[P,A,1,'Hybrid V6']]],
+    ['revuelto','Lamborghini Revuelto','Lamborghini','sports2',88900000,6498,1015,7,1.03,[[P,A,1,'V12 HPEV']]],
+    ['aventador','Lamborghini Aventador SVJ','Lamborghini','sports2',62500000,6498,770,5,1.05,[[P,A,1,'SVJ V12']]],
+    ['temerario','Lamborghini Temerario','Lamborghini','sports2',60000000,3995,920,8,1.0,[[P,A,1,'V8 Hybrid']]],
+    ['gt3rs','Porsche 911 GT3 RS','Porsche','sports2',35100000,3996,525,7,1.08,[[P,A,1,'GT3 RS PDK']]],
+    ['turbos','Porsche 911 Turbo S','Porsche','sports2',33500000,3745,650,8,1.06,[[P,A,1,'Turbo S PDK']]],
+    ['taycangt','Porsche Taycan Turbo GT (EV) (Import)','Porsche','sedan',32000000,0,1034,0,0.98,[['Electric',A,1,'Turbo GT']]],
+    ['r8','Audi R8 V10','Audi','sports2',27200000,5204,610,6,1.02,[[P,A,1,'V10 Plus']]],
+    ['cullinan','Rolls-Royce Cullinan','Rolls-Royce','premium',69500000,6749,571,6,1.03,[[P,A,1,'V12']]],
+    ['phantom','Rolls-Royce Phantom','Rolls-Royce','sedan',95000000,6749,563,7,1.0,[[P,A,1,'V12']]],
+    ['wraith','Rolls-Royce Wraith (Import)','Rolls-Royce','sports2',50000000,6592,624,7,1.0,[[P,A,1,'Black Badge']]],
+    ['bentayga','Bentley Bentayga','Bentley','premium',54000000,3996,550,8,0.99,[[P,A,1,'V8']]],
+    ['flyingspur','Bentley Flying Spur','Bentley','sedan',52500000,3996,550,8,0.98,[[P,A,1,'V8']]],
+    ['g63','Mercedes-AMG G63','Mercedes-Benz','premium',36000000,3982,585,7,1.1,[[P,A,1,'AMG V8']]],
+    ['maybach','Mercedes-Maybach S 680','Mercedes-Benz','sedan',34000000,5980,612,8,0.96,[[P,A,1,'V12']]],
+    ['db11','Aston Martin DB11','Aston Martin','sports2',42000000,5204,630,8,1.0,[[P,A,1,'AMR V12']]],
+    ['corvette','Chevrolet Corvette C8 (Import)','Chevrolet','sports2',17500000,6162,495,8,1.03,[[P,A,1,'Stingray Z51']]],
+    ['fordgt','Ford GT (Import)','Ford','sports2',55000000,3496,660,7,1.07,[[P,A,1,'EcoBoost V6']]],
+    ['m8','BMW M8 Competition','BMW','sports2',24400000,4395,625,8,1.0,[[P,A,1,'Competition']]],
+    ['xm','BMW XM','BMW','premium',26000000,4395,653,8,0.97,[[P,A,1,'Label Hybrid']]],
+    ['i7','BMW i7 (EV)','BMW','sedan',25000000,0,625,0,0.95,[['Electric',A,1,'M70 xDrive']]],
+    ['rs7','Audi RS7 Sportback','Audi','sports',22400000,3996,600,8,1.0,[[P,A,1,'Performance']]],
+    ['rsq8','Audi RS Q8','Audi','premium',22000000,3996,600,7,1.01,[[P,A,1,'V8']]]
   ];
 
   // Phase-4 physics helpers: segment ke hisaab se weight base, drivetrain, top-speed cap
@@ -138,7 +169,10 @@ window.CFS_DATA = (function () {
   var SEG_TOPCAP = { hatch:175, hatch2:195, sedan:215, suv:205, jeep:180, mpv:180, pickup:170,
     sports:290, sports2:320, premium:250, rx7:250, muscle:290, humvee:160, rally:240, taxi:190, truck:140, conv:220, bike:299 };
   var DRIVE_OVERRIDE = { gtr:'AWD', taycan:'AWD', etrongt:'AWD', rs6:'AWD', continental:'AWD',
-    urus:'AWD', be6:'RWD', model3:'RWD', models:'AWD', supra:'RWD', p911:'RWD', m4:'RWD', cybertruck:'AWD', ghost:'AWD' };
+    urus:'AWD', be6:'RWD', model3:'RWD', models:'AWD', supra:'RWD', p911:'RWD', m4:'RWD', cybertruck:'AWD', ghost:'AWD',
+    chiron:'AWD', nevera:'AWD', sf90:'AWD', revuelto:'AWD', aventador:'AWD', temerario:'AWD',
+    turbos:'AWD', taycangt:'AWD', r8:'AWD', m8:'AWD', rs7:'AWD', i7:'AWD', maybach:'AWD', flyingspur:'AWD',
+    phantom:'RWD', wraith:'RWD' };
 
   var MODELS = [];
   FAMILIES.forEach(function (f) {

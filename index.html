@@ -209,7 +209,7 @@ body.gold .logo .dot{box-shadow:0 0 14px #ffd24d}
 <div id="toast"></div>
 
 <script>
-(function(){ var APP_VERSION='3.0.0';
+(function(){ var APP_VERSION='3.1.0';
   try{
     fetch('version.json?ts=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(j){
       if (j && j.version && j.version !== APP_VERSION) {
@@ -222,11 +222,11 @@ body.gold .logo .dot{box-shadow:0 0 14px #ffd24d}
 </script>
 <script type="importmap">
 { "imports": {
-  "three": "./three.module.js?v=3.0.0",
+  "three": "./three.module.js?v=3.1.0",
   "three/addons/": "./addons/"
 } }
 </script>
-<script src="cars-data.js?v=3.0.0"></script>
+<script src="cars-data.js?v=3.1.0"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1311,7 +1311,7 @@ function viewBank(){
 }
 function viewMore(){
   var h = '<div class="card"><h3>More</h3>' +
-    '<div class="kv"><span>Game version</span><b>' + esc(window.CFS_APP_VERSION || '3.0.0') + '</b></div>' +
+    '<div class="kv"><span>Game version</span><b>' + esc(window.CFS_APP_VERSION || '3.1.0') + '</b></div>' +
     '<div class="kv"><span>Car database</span><b>' + D.MODELS.length + ' models (Indian + Premium)</b></div>' +
     '<div class="kv"><span>Level</span><b>' + S.level + (S.level >= 5 ? ' · Huracán unlocked' : ' · Level 5 par Huracán') + '</b></div>' +
     '<div class="kv"><span>Auction hue</span><b>' + (S.auctionsDone || 0) + '</b></div>' +

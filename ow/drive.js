@@ -272,7 +272,11 @@ export function createCity(THREE, scene, opts) {
   var ULTRA_FAMS = ['amggt', 'camaro', 'charger', 'continental', 'cybertruck', 'etrongt',
     'f40', 'ghost', 'gtr', 'humvee', 'huracan', 'm4', 'mc720', 'model3', 'models',
     'mustang', 'mx5', 'p911', 'rangerover', 'roma', 'rs6', 'rx7', 'sclass', 'series7',
-    'supra', 'tarzan', 'taycan', 'urus'];
+    'supra', 'tarzan', 'taycan', 'urus',
+    'chiron', 'jesko', 'huayra', 'nevera', 'senna', 'lt765', 'sf90', 'f812', 'gtb296',
+    'revuelto', 'aventador', 'temerario', 'gt3rs', 'turbos', 'taycangt', 'r8', 'cullinan',
+    'phantom', 'wraith', 'bentayga', 'flyingspur', 'g63', 'maybach', 'db11', 'corvette',
+    'fordgt', 'm8', 'xm', 'i7', 'rs7', 'rsq8'];
   function famBase(id) { return String(id).replace(/_\d+$/, ''); }
   function distinctFamilies(list) {
     var seen = {}, out = [];
