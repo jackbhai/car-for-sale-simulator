@@ -6,6 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Car For Sale Simulator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23ffb02e'/></svg>">
 <style>
 :root{
   --bg:#07090f; --glass:rgba(20,26,42,.78); --glass2:rgba(255,255,255,.055);
@@ -142,12 +143,31 @@ input:focus{border-color:rgba(255,176,46,.6)}
 .bidrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:11px;
   background:rgba(255,255,255,.04);margin-bottom:6px;font-size:13px;animation:rise .25s both}
 .bidrow.win{background:rgba(47,191,113,.13);border:1px solid rgba(47,191,113,.35)}
-@media (min-width:700px){ #sceneWrap{flex-basis:46vh} #panelWrap{max-width:860px;margin:0 auto;width:100%} }
+/* ===== Phase 3: premium gold theme + view sizes ===== */
+body.gold{--gold:#ffd24d;--grad:linear-gradient(135deg,#ffd24d,#c9930a);
+  --glass:rgba(26,22,10,.82);--stroke:rgba(255,210,77,.22);
+  background:radial-gradient(1200px 600px at 80% -10%,#3a2c07 0%,var(--bg) 55%) fixed,var(--bg)}
+body.gold .card{border-color:rgba(255,210,77,.2);box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,220,120,.12)}
+body.gold .btn{box-shadow:0 6px 18px rgba(255,190,40,.35)}
+body.gold .logo .dot{box-shadow:0 0 14px #ffd24d}
+.prem{border-color:rgba(255,210,77,.45)!important;background:linear-gradient(165deg,rgba(255,190,40,.14),rgba(20,26,42,.85) 60%)!important}
+.prem h3{color:#ffe1a6}
+#sceneWrap{transition:flex-basis .45s cubic-bezier(.2,.9,.3,1),opacity .3s}
+#sceneWrap.sz-full{flex-basis:54vh}
+#sceneWrap.sz-half{flex-basis:34vh}
+#sceneWrap.sz-mini{flex-basis:118px}
+#sceneWrap.sz-hidden{flex-basis:0;height:0;min-height:0;margin-top:0;border:none;opacity:0;pointer-events:none}
+.card{transition:transform .18s,box-shadow .18s}
+.demand{display:flex;gap:8px;align-items:center;margin-top:8px}
+.revrow{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--stroke);font-size:13px}
+.revrow:last-child{border-bottom:none}
+.stars{color:#ffd24d;font-weight:900;letter-spacing:1px;white-space:nowrap}
+@media (min-width:700px){ #sceneWrap{flex-basis:46vh} #sceneWrap.sz-full{flex-basis:56vh} #panelWrap{max-width:860px;margin:0 auto;width:100%} }
 </style>
 </head>
 <body>
 <div id="topbar">
-  <div class="logo"><span class="dot"></span><span>Car For Sale<small>SIMULATOR · PHASE 2</small></span></div>
+  <div class="logo"><span class="dot"></span><span>Car For Sale<small>SIMULATOR · PHASE 3</small></span></div>
   <div class="chip cash" id="cashChip">₹0</div>
   <div class="chip" id="dayChip">Din 1</div>
   <div class="chip" id="lvlChip">Level 1</div>
@@ -162,6 +182,7 @@ input:focus{border-color:rgba(255,176,46,.6)}
     <button class="vbtn" id="btnXray">X-Ray View</button>
     <button class="vbtn" id="btnExplode">Exploded</button>
     <button class="vbtn" id="btnSpin">Auto Ghumao</button>
+    <button class="vbtn" id="btnSize">View: Full</button>
   </div>
   <div id="partTag"></div>
   <div id="hint">Drag = ghumao · Pinch = zoom · X-Ray me part tap karo</div>
@@ -188,7 +209,7 @@ input:focus{border-color:rgba(255,176,46,.6)}
 <div id="toast"></div>
 
 <script>
-(function(){ var APP_VERSION='2.0.0';
+(function(){ var APP_VERSION='3.0.0';
   try{
     fetch('version.json?ts=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(j){
       if (j && j.version && j.version !== APP_VERSION) {
@@ -201,11 +222,11 @@ input:focus{border-color:rgba(255,176,46,.6)}
 </script>
 <script type="importmap">
 { "imports": {
-  "three": "./three.module.js?v=2.0.0",
+  "three": "./three.module.js?v=3.0.0",
   "three/addons/": "./addons/"
 } }
 </script>
-<script src="cars-data.js?v=2.0.0"></script>
+<script src="cars-data.js?v=3.0.0"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -233,11 +254,22 @@ var MODS = [
   { id:'neon', name:'Neon Underglow', cost:5000 }, { id:'exhaust', name:'Sport Exhaust', cost:11000 },
   { id:'seats', name:'Leather Seat Covers', cost:12000 }, { id:'sunroof', name:'Sunroof Panel', cost:22000 },
   { id:'liftkit', name:'Lift Kit + Bade Tyres', cost:16000 }, { id:'music', name:'Touchscreen Music System', cost:10000 },
-  { id:'turbo', name:'Turbo Kit', cost:26000 }, { id:'coating', name:'Ceramic Coating', cost:8000 }
+  { id:'turbo', name:'Turbo Kit', cost:26000 }, { id:'coating', name:'Ceramic Coating', cost:8000 },
+  /* Luxury & Bling (Phase 3) */
+  { id:'goldtrim', name:'Gold Plating — Trim', cost:45000, lux:1 }, { id:'goldwheels', name:'Gold Plating — Wheels', cost:60000, lux:1 },
+  { id:'goldfull', name:'Gold Plating — Full Body', cost:150000, lux:1 }, { id:'chrome', name:'Chrome Pack', cost:18000, lux:1 },
+  { id:'diamondcut', name:'Diamond-Cut Alloys', cost:24000, lux:1 }, { id:'leather', name:'Premium Leather Interior', cost:35000, lux:1 },
+  { id:'starlight', name:'Starlight Roof', cost:28000, lux:1 }, { id:'ambient', name:'Ambient Lighting', cost:9000, lux:1 },
+  { id:'sound', name:'Premium Sound System', cost:22000, lux:1 }
 ];
+var BLING_IDS = ['goldtrim','goldwheels','goldfull','chrome','diamondcut','leather','starlight','ambient','sound'];
+function blingValue(car){ var v = 0; (car.mods || []).forEach(function (id) { if (BLING_IDS.indexOf(id) >= 0) v += (D.MOD_VALUE[id] || 0); }); return v; }
 function modById(id){ for (var i = 0; i < MODS.length; i++) if (MODS[i].id === id) return MODS[i]; return null; }
-function newState(){ return { v:2, cash:300000, day:1, level:1, market:[], myCars:[],
-  ledger:[], loan:null, sold:0, totalProfit:0, listings:{}, auctionsDone:0, garageUid:null }; }
+function newState(){ return { v:3, cash:300000, day:1, level:1, market:[], premMarket:[], myCars:[],
+  ledger:[], loan:null, sold:0, totalProfit:0, listings:{}, auctionsDone:0, garageUid:null,
+  viewSize:'full', goldTheme:false, reviews:[], repSum:0, repCount:0 }; }
+function repAvg(){ return S.repCount ? S.repSum / S.repCount : 0; }
+function levelRefresh(){ S.level = Math.min(8, 1 + Math.floor((S.sold || 0) / 2)); }
 var S = newState();
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function load(){
@@ -247,12 +279,15 @@ function load(){
     var base = newState();
     for (var k in base) if (s[k] !== undefined) base[k] = s[k];
     // v1 -> v2 migration: purani cars ke missing part keys default 80, listings ensure
-    base.myCars.concat(base.market).forEach(function (c) {
+    base.myCars.concat(base.market).concat(base.premMarket || []).forEach(function (c) {
       if (!c.parts) c.parts = {};
       D.PARTS.forEach(function (p) { if (typeof c.parts[p.id] !== 'number') c.parts[p.id] = 80; });
       if (!c.mods) c.mods = []; if (typeof c.invested !== 'number') c.invested = c.buyPrice || 0;
+      if (typeof c.detail !== 'number') c.detail = 0;
     });
-    base.v = 2; S = base;
+    if (!base.premMarket) base.premMarket = [];
+    if (!base.reviews) base.reviews = [];
+    base.v = 3; S = base; levelRefresh();
   } catch (e) {}
 }
 function addLedger(label, amt){ S.ledger.push({ day:S.day, label:label, amt:amt }); if (S.ledger.length > 300) S.ledger.shift(); }
@@ -267,6 +302,8 @@ var mechGroup = null, mechArm = null, mechTool = null, mechActive = false, mechB
 var sparks = null, sparkVel = [];
 var glbCache = {}, partCache = {};
 var loader = null;
+var spotLight = null;
+var showSeq = 0;
 
 function makeEnvTexture(){
   var c = document.createElement('canvas'); c.width = 512; c.height = 256;
@@ -274,10 +311,13 @@ function makeEnvTexture(){
   var gr = g.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, '#3a4a6b'); gr.addColorStop(0.5, '#141b2c'); gr.addColorStop(1, '#05070c');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
-  g.fillStyle = 'rgba(255,220,160,0.85)';
+  g.fillStyle = 'rgba(255,220,160,0.9)';
   for (var i = 0; i < 6; i++) g.fillRect(30 + i * 82, 52, 52, 20);
-  g.fillStyle = 'rgba(140,190,255,0.5)';
+  g.fillStyle = 'rgba(255,255,255,0.95)';
+  for (var k = 0; k < 5; k++) g.fillRect(40 + k * 100, 18, 64, 10);
+  g.fillStyle = 'rgba(140,190,255,0.55)';
   for (var j = 0; j < 4; j++) g.fillRect(60 + j * 120, 110, 34, 12);
+  g.fillStyle = 'rgba(255,190,90,0.35)'; g.fillRect(0, 200, 512, 26);
   var t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping;
   t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -313,6 +353,12 @@ function initThree(){
   key.shadow.camera.top = 6; key.shadow.camera.bottom = -6; key.shadow.bias = -0.0004;
   scene.add(key);
   var rim = new THREE.DirectionalLight(0x6fb7ff, 0.9); rim.position.set(-6, 4, -5); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xbfd4ff, 0.5); fill.position.set(-4, 3, 6); scene.add(fill);
+  // Showroom spotlight — premium cars par warm upar se girti roshni
+  spotLight = new THREE.SpotLight(0xffd9a0, 0, 18, 0.62, 0.55, 1.2);
+  spotLight.position.set(0, 5.2, 1.2); spotLight.target.position.set(0, 0.4, 0);
+  spotLight.castShadow = true; spotLight.shadow.mapSize.set(1024, 1024);
+  scene.add(spotLight); scene.add(spotLight.target);
 
   // Garage: floor, walls, shutter, lift, cabinet, bench, tyres, light panels
   var floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 13),
@@ -492,7 +538,7 @@ function tick(t){
     var tt = t * 0.006;
     carRefs.pistons.forEach(function (p, i) { p.position.y = p.userData.y0 + Math.sin(tt + i * 1.7) * 0.03; });
   }
-  renderer.render(scene, camera);
+  if (S.viewSize !== 'hidden') renderer.render(scene, camera);
 }
 
 /* ================= CAR BUILD (GLB + fallback) ================= */
@@ -809,7 +855,96 @@ function pickPart(e){
     if (pid) { selectXRPart(pid); return; }
   }
 }
+/* Phase 3: Ducati ke liye chhoti procedural bike (novelty deal — 2 wheels, frame, tank) */
+function buildBike(colorHex){
+  var g = new THREE.Group();
+  var refs = { parts:{}, bodyMats:[], wheels:[], xrParts:{}, allMats:[], pistons:null };
+  var paint = new THREE.MeshPhysicalMaterial({ color:colorHex, roughness:0.3, metalness:0.2, clearcoat:0.9, clearcoatRoughness:0.2 });
+  refs.bodyMats = [paint]; refs.fallbackPaint = paint;
+  var dark = new THREE.MeshStandardMaterial({ color:0x14151a, roughness:0.95 });
+  var metal = new THREE.MeshStandardMaterial({ color:0xb9bec6, metalness:0.85, roughness:0.3 });
+  var seatM = new THREE.MeshStandardMaterial({ color:0x1c1c22, roughness:0.9 });
+  function bx(w, h, d, m, x, y, z, rz) {
+    var q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    q.position.set(x, y, z); if (rz) q.rotation.z = rz; q.castShadow = true; g.add(q); return q;
+  }
+  var wg = new THREE.TorusGeometry(0.31, 0.075, 10, 24);
+  [-0.72, 0.72].forEach(function (z) {
+    var w = new THREE.Mesh(wg, dark); w.position.set(0, 0.31, z); w.castShadow = true; g.add(w); refs.wheels.push(w);
+    var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.07, 12), metal);
+    hub.rotation.z = Math.PI / 2; hub.position.set(0, 0.31, z); g.add(hub);
+  });
+  bx(0.07, 0.07, 1.05, metal, 0, 0.42, 0, 0);                       // frame
+  bx(0.07, 0.5, 0.07, metal, 0, 0.55, 0.68, -0.5);                 // front fork
+  var tank = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10), paint);
+  tank.scale.set(0.75, 0.62, 1.5); tank.position.set(0, 0.66, 0.12); tank.castShadow = true; g.add(tank);
+  bx(0.24, 0.07, 0.5, seatM, 0, 0.68, -0.38);                      // seat
+  bx(0.2, 0.16, 0.3, paint, 0, 0.55, -0.62);                       // tail
+  bx(0.34, 0.045, 0.045, metal, 0, 0.82, 0.74);                    // handlebar
+  var hl = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8),
+    new THREE.MeshStandardMaterial({ color:0xfff2c8, emissive:0xffdf9e, emissiveIntensity:0.7 }));
+  hl.position.set(0, 0.68, 0.82); g.add(hl);
+  var ex = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.7, 10), metal);
+  ex.rotation.x = Math.PI / 2 - 0.12; ex.position.set(0.13, 0.3, -0.25); g.add(ex);
+  g.traverse(function (o) { if (o.isMesh) { var ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(function (mm) { if (mm) refs.allMats.push({ mat:mm }); }); } });
+  return { group:g, refs:refs };
+}
+/* Phase 3: Luxury & Bling ke 3D visuals — gold/chrome wheels, full gold body, starlight */
+function metalize(obj, hex, rough){
+  obj.traverse(function (o) {
+    if (o.isMesh) {
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(function (m) {
+        if (!m || !m.color) return;
+        if (!o.userData._blingCloned) { m = m.clone(); if (Array.isArray(o.material)) o.material = [m]; else o.material = m; }
+        m.color.setHex(hex); if ('metalness' in m) m.metalness = 1.0;
+        if ('roughness' in m) m.roughness = rough;
+        if ('envMapIntensity' in m) m.envMapIntensity = 1.6;
+      });
+      o.userData._blingCloned = true;
+    }
+  });
+}
+function applyBlingVisuals(car, refs, dims, group){
+  var mods = car.mods || [];
+  var has = function (id) { return mods.indexOf(id) >= 0; };
+  if (has('goldfull')) refs.bodyMats.forEach(function (m) {
+    m.color.setHex(0xd4af37); if ('metalness' in m) m.metalness = 0.95;
+    if ('roughness' in m) m.roughness = 0.28; if ('envMapIntensity' in m) m.envMapIntensity = 1.7;
+  });
+  else if (has('goldtrim') && refs.fallbackPaint) { refs.fallbackPaint.metalness = 0.6; }
+  var wheelHex = has('goldwheels') ? 0xd4af37 : (has('chrome') || has('diamondcut')) ? 0xe8ecf2 : null;
+  if (wheelHex) {
+    if (refs.wheels && refs.wheels.length) refs.wheels.forEach(function (w) { metalize(w, wheelHex, 0.25); });
+    else {
+      // Merged-mesh models (jeep wagera) me wheels alag nahi hote — gold rim overlay lagao
+      var rm = new THREE.MeshStandardMaterial({ color:wheelHex, metalness:1.0, roughness:0.25, envMapIntensity:1.6 });
+      var rr = Math.max(0.22, dims.len * 0.095);
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (s) {
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(rr, rr * 0.16, 10, 24), rm);
+        ring.position.set(s[0] * (dims.wid / 2 + 0.015), rr + 0.02, s[1] * dims.len * 0.325);
+        ring.rotation.y = Math.PI / 2; ring.castShadow = true; group.add(ring);
+        var disc = new THREE.Mesh(new THREE.CylinderGeometry(rr * 0.92, rr * 0.92, 0.03, 20), rm);
+        disc.rotation.z = Math.PI / 2;
+        disc.position.set(s[0] * (dims.wid / 2 + 0.01), rr + 0.02, s[1] * dims.len * 0.325);
+        group.add(disc);
+      });
+    }
+  }
+  if (has('starlight')) {
+    var sg = new THREE.BufferGeometry(); var pts = [];
+    for (var i = 0; i < 60; i++) pts.push(rnd(-dims.wid * 0.32, dims.wid * 0.32), dims.hgt * 0.86, rnd(-dims.len * 0.2, dims.len * 0.2));
+    sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+    var stars = new THREE.Points(sg, new THREE.PointsMaterial({ color:0xcfe6ff, size:0.035, transparent:true, opacity:0.95 }));
+    group.add(stars);
+  }
+  if (has('ambient')) {
+    var amb = new THREE.PointLight(0x8a5cff, 5, 2.6, 1.8); amb.position.set(0, dims.hgt * 0.55, 0); group.add(amb);
+  }
+  if (car.detail === 2) refs.bodyMats.forEach(function (m) { if ('roughness' in m) m.roughness = Math.min(m.roughness, 0.16); });
+}
 async function showCar(car, label, sublabel){
+  var seq = ++showSeq;
   currentCar = car;
   setSceneLabel(label || '', sublabel || '');
   if (carGroup) { scene.remove(carGroup); carGroup = null; carRefs = null; }
@@ -823,7 +958,11 @@ async function showCar(car, label, sublabel){
   var refs = { parts:{}, bodyMats:[], wheels:[], xrParts:{}, allMats:[], pistons:null };
   var group = new THREE.Group();
   var dims = { len: model.dims.L, wid: model.dims.W, hgt: 1.4 };
-  try {
+  if (model.seg === 'bike' && !model.glb) {
+    var bk = buildBike(colorHex);
+    group = bk.group; refs = bk.refs;
+    dims = { len: model.dims.L, wid: 0.7, hgt: 1.0 };
+  } else try {
     var src = await loadGLB('models/' + model.glb);
     var inst = src.clone(true);
     var info = normalize(inst, model.dims.L);
@@ -833,7 +972,7 @@ async function showCar(car, label, sublabel){
         o.castShadow = true; o.receiveShadow = false;
         var ms = Array.isArray(o.material) ? o.material : [o.material];
         ms.forEach(function (m) { if (m) refs.allMats.push({ mat:m }); });
-        if (/wheel/i.test(o.name || '')) { refs.wheels.push(o); o.userData.basePos = o.position.clone(); }
+        if (/wheel|tire|tyre/i.test(o.name || '')) { refs.wheels.push(o); o.userData.basePos = o.position.clone(); }
       }
     });
     refs.bodyMats = findBodyMats(inst);
@@ -845,7 +984,15 @@ async function showCar(car, label, sublabel){
     group.traverse(function (o) { if (o.isMesh) { var ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(function (m) { if (m) refs.allMats.push({ mat:m }); }); } });
     dims = { len: model.dims.L, wid: model.dims.W, hgt: 1.3 };
   }
+  if (seq !== showSeq) { scene.remove(group); return; } // purani call haar gayi — naya showCar jeet gaya
   applyPaint(refs, colorHex);
+  // Phase 3: paint par env reflections tez + premium spotlight
+  refs.bodyMats.forEach(function (m) { if ('envMapIntensity' in m) m.envMapIntensity = 1.3; });
+  if (spotLight) {
+    var isPrem = model.newPrice >= 2000000 || ['premium','rx7','muscle','sports2','conv'].indexOf(model.seg) >= 0;
+    spotLight.intensity = isPrem ? 260 : 0;
+  }
+  applyBlingVisuals(car, refs, dims, group);
   // mods visuals (simple)
   if (car.mods && car.mods.indexOf('spoiler') >= 0) {
     try {
@@ -863,17 +1010,54 @@ async function showCar(car, label, sublabel){
   group.position.y = 0.1;
   scene.add(group);
   carGroup = group; carRefs = refs;
+  camDist = model.seg === 'bike' ? 4.2 : Math.max(camDist, 6.5);
   var xr = await buildXRParts(car, refs, dims);
   group.add(xr);
   $('loadBadge').style.display = 'none';
 }
 function setSceneLabel(a, b){ $('sceneLabel').innerHTML = esc(a) + '<span>' + esc(b) + '</span>'; }
 
+/* ================= VIEW SIZE (Phase 3) ================= */
+var VIEW_SIZES = ['full', 'half', 'mini', 'hidden'];
+var VIEW_LABEL = { full:'View: Full', half:'View: Half', mini:'View: Mini', hidden:'View: Band' };
+function applyViewSize(){
+  var w = $('sceneWrap'); if (!w) return;
+  VIEW_SIZES.forEach(function (s) { w.classList.remove('sz-' + s); });
+  w.classList.add('sz-' + (S.viewSize || 'full'));
+  var b = $('btnSize'); if (b) b.textContent = VIEW_LABEL[S.viewSize || 'full'];
+  document.body.classList.toggle('gold', !!S.goldTheme);
+  setTimeout(resizeThree, 480);
+}
+function cycleViewSize(){
+  var i = VIEW_SIZES.indexOf(S.viewSize || 'full');
+  S.viewSize = VIEW_SIZES[(i + 1) % VIEW_SIZES.length];
+  save(); applyViewSize();
+  toast('Garage view: ' + S.viewSize.toUpperCase() + (S.viewSize === 'hidden' ? ' — poori screen panels ke liye' : ''));
+}
+
 /* ================= MARKET GEN ================= */
 var uidC = Date.now() % 100000;
-function genMarketCar(){
-  var pool = D.MODELS.filter(function (m) { return !m.locked && m.newPrice <= 4000000; });
-  var m = pick(pool);
+var SPORTY_IDS = ['thar','thar_1','scorpio','scorpio_1','jimny','jimny_1','gypsy','creta','creta_1','harrier','harrier_1','nexon','nexon_2','rallygt','mx5'];
+var PREM_STARS = ['thar','supra','gtr','p911','mustang','urus','fortuner','rangerover','m4','amggt','roma','mc720','vantage','continental','sclass','series7','be6','model3','ghost','camaro','cybertruck'];
+function genMarketCar(premium){
+  var pool, m;
+  if (premium) {
+    pool = D.MODELS.filter(function (x) { return x.newPrice >= 1300000 && (!x.locked || S.level >= 5); });
+    var specials = pool.filter(function (x) { return x.premOnly; });
+    var normals = pool.filter(function (x) { return !x.premOnly; });
+    var stars = normals.filter(function (x) { return PREM_STARS.indexOf(x.id.split('_')[0]) >= 0; });
+    // Special one-offs (Ducati bike, Taarzan) rare rakho — 30% chance hi;
+    // star nameplates (Thar, Supra, GT-R, 911, Mustang...) ko 40% weightage
+    if (specials.length && Math.random() < 0.3) m = pick(specials);
+    else if (stars.length && Math.random() < 0.4) m = pick(stars);
+    else m = pick(normals.length ? normals : pool);
+  } else {
+    pool = D.MODELS.filter(function (x) { return !x.locked && !x.premOnly && x.newPrice <= 4000000; });
+    if (Math.random() < 0.32) {
+      var sp = pool.filter(function (x) { return SPORTY_IDS.indexOf(x.id) >= 0; });
+      m = sp.length ? pick(sp) : pick(pool);
+    } else m = pick(pool);
+  }
   var year = ri(2009, 2024);
   var km = ri(18000, 185000);
   var owners = ri(1, 3);
@@ -883,22 +1067,24 @@ function genMarketCar(){
   D.PARTS.forEach(function (p) { parts[p.id] = ri(55, 92); });
   Object.keys(theme.parts).forEach(function (k) { if (k in parts) parts[k] = theme.parts[k] + ri(-6, 8); });
   if (theme.label === 'Purani, sab ghisa hua') D.PARTS.forEach(function (p) { parts[p.id] = ri(30, 55); });
+  if (m.fuel === 'Electric') parts.battery = ri(42, 88); // EV me Battery part = battery health %
   var seller = pick(D.SELLERS);
   var avg = 0; D.PARTS.forEach(function (p) { avg += parts[p.id]; }); avg = Math.round(avg / D.PARTS.length);
   var fair = Math.round(book * (0.42 + 0.58 * avg / 100) / 500) * 500;
-  var ask = Math.round(fair * rnd(1.02, 1.22) / 500) * 500;
-  var floor = Math.round(fair * rnd(0.78, 0.92) / 500) * 500;
+  var ask = Math.round(fair * (premium ? rnd(1.05, 1.3) : rnd(1.02, 1.22)) / 500) * 500;
+  var floor = Math.round(fair * (premium ? rnd(0.82, 0.94) : rnd(0.78, 0.92)) / 500) * 500;
   return { uid:++uidC, modelId:m.id, year:year, km:km, owners:owners, book:book,
-    parts:parts, colorIdx:ri(0, 5), painted:false, washed:false, mods:[],
+    parts:parts, colorIdx:ri(0, 5), painted:false, washed:false, detail:0, mods:[],
     seller:seller.name, sellerType:seller.type, sellerPat:seller.pat,
-    ask:ask, floor:floor, fair:fair, theme:theme.label, buyPrice:0, invested:0 };
+    ask:ask, floor:floor, fair:fair, theme:theme.label, buyPrice:0, invested:0, premium:!!premium };
 }
 function refreshMarket(){
-  S.market = []; for (var i = 0; i < 6; i++) S.market.push(genMarketCar());
+  S.market = []; for (var i = 0; i < 6; i++) S.market.push(genMarketCar(false));
+  S.premMarket = []; for (var j = 0; j < 3; j++) S.premMarket.push(genMarketCar(true));
   S.day++; save();
 }
 function myCarByUid(uid){ for (var i = 0; i < S.myCars.length; i++) if (S.myCars[i].uid === uid) return S.myCars[i]; return null; }
-function marketCarByUid(uid){ for (var i = 0; i < S.market.length; i++) if (S.market[i].uid === uid) return S.market[i]; return null; }
+function marketCarByUid(uid){ var all = S.market.concat(S.premMarket || []); for (var i = 0; i < all.length; i++) if (all[i].uid === uid) return all[i]; return null; }
 function carTitle(car){ var m = modelById(car.modelId); return m.name + ' (' + car.year + ')'; }
 function carSpecsLine(car){ var m = modelById(car.modelId);
   return m.engine + ' · ' + m.bhp + ' bhp · ' + m.mileage + ' · ' + m.gear + ' · ' +
@@ -908,6 +1094,13 @@ function condTag(avg){ var cls = avg >= 65 ? 'good' : (avg < 35 ? 'bad' : 'warn'
 
 /* ================= UI SHELL ================= */
 var curTab = 'market';
+var garageCat = 'all';
+var CAT_LABEL = { engine:'Engine', chassis:'Chassis', body:'Body' };
+function catAvg(car, cat){
+  var s = 0, n = 0;
+  D.PARTS.forEach(function (p) { if (p.cat === cat) { s += (typeof car.parts[p.id] === 'number' ? car.parts[p.id] : 80); n++; } });
+  return n ? Math.round(s / n) : 100;
+}
 function renderTop(){
   $('cashChip').textContent = fmt(S.cash);
   $('dayChip').textContent = 'Din ' + S.day;
@@ -954,6 +1147,21 @@ function viewMarket(){
       '<div class="row"><button class="btn ghost" data-act="viewMarketCar" data-uid="' + car.uid + '">3D Dekho</button>' +
       '<button class="btn grow" data-act="bargainBuy" data-uid="' + car.uid + '">Bargain Karo</button></div></div>';
   });
+  // --- Premium Market (Phase 3) ---
+  h += '<div class="card prem"><h3>Premium Market <span class="tag warn">Luxury · Sports · Thar</span></h3>' +
+    '<div class="sub">Badi gaadiyaan, bade grahak. Thar, Fortuner, Range Rover, Supra, Mustang jaisi gaadiyaan — daam zyada, munafa bhi zyada.' +
+    (S.level >= 5 ? ' Level 5 bonus: Huracán bhi kabhi-kabhi aati hai!' : ' Level 5 par Huracán unlock hogi (ab Level ' + S.level + ').') + '</div></div>';
+  (S.premMarket || []).forEach(function (car) {
+    var avg = D.carAvgCondition(car);
+    h += '<div class="card prem"><h3>' + esc(carTitle(car)) + ' <span class="tag warn">PREMIUM</span></h3>' +
+      '<div class="sub">' + esc(carSpecsLine(car)) + '</div>' +
+      '<div class="row">' + condTag(avg) + '<span class="tag warn">' + esc(car.theme) + '</span>' +
+      '<span class="tag">Seller: ' + esc(car.seller) + '</span></div>' +
+      '<div class="row"><span class="sub">Seller ki maang</span><span class="bigprice">' + fmt(car.ask) + '</span>' +
+      '<span class="sub">· andaz bazaar value ' + fmt(car.fair) + '</span></div>' +
+      '<div class="row"><button class="btn ghost" data-act="viewMarketCar" data-uid="' + car.uid + '">3D Dekho</button>' +
+      '<button class="btn grow" data-act="bargainBuy" data-uid="' + car.uid + '">Bargain Karo</button></div></div>';
+  });
   return h;
 }
 function viewGarage(){
@@ -977,22 +1185,34 @@ function viewGarage(){
     '<div class="bar condbar" style="margin-top:9px"><i style="width:' + worst.cond + '%;background:' + condColor(worst.cond) + '"></i></div>' +
     '<div class="row"><span class="sub">Gaadi ki kul condition</span><b>' + avg + '% · ' + gradeOf(avg) + '</b>' +
     '<span class="sub">· Bazaar value</span><b>' + fmt(carValue(car)) + '</b></div>' +
+    '<div class="row">' + ['engine','chassis','body'].map(function (ct) {
+      var ca = catAvg(car, ct);
+      return '<span class="tag" style="border-color:' + condColor(ca) + ';color:' + condColor(ca) + ';background:rgba(255,255,255,.04)">' + CAT_LABEL[ct] + ' ' + ca + '%</span>';
+    }).join('') + '</div>' +
     (bundleCount ? '<div class="row"><button class="btn red grow" data-act="bundleRepair" data-uid="' + car.uid + '">Sab Kharab Parts Ek Saath Thik Karo (' + bundleCount + ' parts) — ' + fmt(bundleCost) + '</button></div>' +
       '<div class="tiny" style="margin-top:6px">Bundle = Repair quality (~70%) par, mechanic ek-ek karke sab par kaam karega.</div>' : '<div class="row"><span class="tag good">Sab parts 70%+ — gaadi bechne layak hai</span></div>') +
     '</div>';
   // --- Paint / wash ---
-  h += '<div class="card"><h4>Dhulai + Paint</h4><div class="row" style="margin-top:2px">' +
-    '<button class="btn ghost sm" data-act="wash" data-uid="' + car.uid + '">Dhulai ' + fmt(500) + (car.washed ? ' (ho gayi)' : '') + '</button>' +
-    '<span class="sub">Paint: ' + esc(D.PAINTS[car.colorIdx || 0].name) + ' · ' + fmt(modelById(car.modelId).paintCost) + '</span></div>' +
+  h += '<div class="card"><h4>Dhulai + Detailing + Paint</h4><div class="row" style="margin-top:2px">' +
+    '<button class="btn ghost sm" data-act="wash" data-lvl="0" data-uid="' + car.uid + '">Basic Dhulai ' + fmt(500) + (car.washed && !car.detail ? ' (ho gayi)' : '') + '</button>' +
+    '<button class="btn ghost sm" data-act="wash" data-lvl="1" data-uid="' + car.uid + '">Premium Detailing ' + fmt(2500) + (car.detail === 1 ? ' (ho gayi)' : '') + '</button>' +
+    '<button class="btn ghost sm" data-act="wash" data-lvl="2" data-uid="' + car.uid + '">Ceramic Wash ' + fmt(6000) + (car.detail === 2 ? ' (ho gayi)' : '') + '</button></div>' +
+    '<div class="tiny">Detailing se gaadi ki chamak aur offers dono badhte hain (Premium +3%, Ceramic +5% value).</div>' +
+    '<div class="row"><span class="sub">Paint: ' + esc(D.PAINTS[car.colorIdx || 0].name) + ' · ' + fmt(modelById(car.modelId).paintCost) + '</span></div>' +
     '<div class="swatches">';
   D.PAINTS.forEach(function (pt, i) {
     var hexCss = '#' + pt.hex.toString(16).padStart(6, '0');
     h += '<button class="sw ' + (car.colorIdx === i ? 'on' : '') + '" style="background:' + hexCss + '" data-act="paint" data-uid="' + car.uid + '" data-ci="' + i + '" title="' + esc(pt.name) + '"></button>';
   });
   h += '</div></div>';
-  // --- Parts list (worst first) ---
-  h += '<div class="card"><h4>Poori Diagnose — Sabse Kharab Pehle</h4><div class="tiny" style="margin-bottom:9px">Part chuno, phir Repair / Second-hand / Naya — mechanic khud kaam karta dikhega. X-Ray me bhi yahi parts rang ke saath dikhte hain.</div>';
-  diag.forEach(function (d, idx) {
+  // --- Parts list (worst first, category tabs) ---
+  h += '<div class="card"><h4>Poori Diagnose — Sabse Kharab Pehle</h4>' +
+    '<div class="row" style="margin:2px 0 10px">' +
+    [['all','Sab Parts'],['engine','Engine'],['chassis','Chassis'],['body','Body']].map(function (t) {
+      return '<button class="chipbtn ' + (garageCat === t[0] ? 'on' : '') + '" data-act="catTab" data-cat="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="tiny" style="margin-bottom:9px">Part chuno, phir Repair / Second-hand / Naya — mechanic khud kaam karta dikhega. X-Ray me bhi yahi parts rang ke saath dikhte hain.</div>';
+  diag.filter(function (d) { return garageCat === 'all' || d.part.cat === garageCat; }).forEach(function (d, idx) {
     var nc = d.cost;
     var sel = selectedXR === d.part.id;
     h += '<div class="prow ' + (sel ? 'sel' : '') + '" data-act="selPart" data-part="' + d.part.id + '">' +
@@ -1010,16 +1230,35 @@ function viewGarage(){
   h += '</div>';
   // --- Mods ---
   h += '<div class="card"><h4>Mods — 1 Tap, Auto Fit</h4>';
-  MODS.forEach(function (md) {
+  MODS.filter(function (md) { return !md.lux; }).forEach(function (md) {
     var has = car.mods.indexOf(md.id) >= 0;
     h += '<div class="prow"><span class="pn"><b>' + esc(md.name) + '</b><small>Value +' + fmt(D.MOD_VALUE[md.id] || md.cost) + '</small></span>' +
       (has ? '<span class="tag good">Laga Hua</span>' : '<button class="btn sm" data-act="mod" data-uid="' + car.uid + '" data-mod="' + md.id + '">' + fmt(md.cost) + '</button>') + '</div>';
   });
   h += '</div>';
+  // --- Luxury & Bling (Phase 3) ---
+  h += '<div class="card prem"><h4>Luxury & Bling — Gold Plating Wagaira</h4>' +
+    '<div class="tiny" style="margin-bottom:9px">Gold plating, chrome, starlight roof — premium aur show-off customers inke liye extra dete hain. Family/taxi wale grahak bling ki keemat nahi lagate.</div>';
+  MODS.filter(function (md) { return md.lux; }).forEach(function (md) {
+    var has = car.mods.indexOf(md.id) >= 0;
+    h += '<div class="prow"><span class="pn"><b>' + esc(md.name) + '</b><small>Premium value +' + fmt(D.MOD_VALUE[md.id] || md.cost) + '</small></span>' +
+      (has ? '<span class="tag good">Laga Hua</span>' : '<button class="btn sm" data-act="mod" data-uid="' + car.uid + '" data-mod="' + md.id + '">' + fmt(md.cost) + '</button>') + '</div>';
+  });
+  h += '</div>';
   return h;
 }
+function demandOf(car, price){
+  var mv = carValue(car); var m = modelById(car.modelId);
+  var score = m.resale + (car.detail === 2 ? 0.05 : car.detail === 1 ? 0.03 : 0) + (S.repCount && repAvg() >= 4.5 ? 0.04 : 0);
+  var ratio = price ? price / Math.max(1, mv) : 1;
+  if (ratio > 1.25) score -= 0.25; else if (ratio > 1.12) score -= 0.12; else if (ratio <= 0.98) score += 0.08;
+  var lvl = score >= 1.05 ? 'High' : score >= 0.95 ? 'Medium' : 'Low';
+  var pct = ratio <= 1.05 ? '92–99%' : ratio <= 1.2 ? '85–93%' : '78–88%';
+  return { lvl:lvl, pct:pct, score:score };
+}
 function viewSell(){
-  var h = '<div class="card"><h3>Gaadi Becho</h3><div class="sub">Apna daam khud lagao aur list karo — customer LIST wale daam ke hisaab se offer dega. Zyada mehnga lagaya to customer kam aur offer neeche; sahi daam par jaldi bikegi. Ya seedha Auction me daalo.</div></div>';
+  var repLine = S.repCount ? ' · Reputation: <b style="color:#ffd24d">' + repAvg().toFixed(1) + ' / 5</b> (' + S.repCount + ' reviews)' : '';
+  var h = '<div class="card"><h3>Gaadi Becho</h3><div class="sub">Apna daam khud lagao aur list karo — customer LIST wale daam ke aas-paas hi offer dega (sahi daam par 92–99%). Zyada mehnga lagaya to offers thode neeche aayenge. Ya seedha Auction me daalo.' + repLine + '</div></div>';
   if (!S.myCars.length) h += '<div class="card empty"><b>Bechne ke liye gaadi nahi</b>Pehle Market se kharido aur Garage me thik karo.</div>';
   S.myCars.forEach(function (car) {
     var avg = D.carAvgCondition(car); var mv = carValue(car); var inv = carInvested(car);
@@ -1029,10 +1268,15 @@ function viewSell(){
       '<div class="row">' + condTag(avg) + '<span class="tag">Kharid + kaam: ' + fmt(inv) + '</span></div>' +
       '<div class="kv"><span>Andaz bazaar value</span><b>' + fmt(Math.round(mv * 0.92 / 500) * 500) + ' – ' + fmt(Math.round(mv * 1.08 / 500) * 500) + '</b></div>' +
       '<div class="kv"><span>Break-even (munafa yahan se upar)</span><b>' + fmt(inv) + '</b></div>';
+    var dem = demandOf(car, lst ? lst.price : Math.round(mv * 1.05 / 500) * 500);
+    h += '<div class="demand"><span class="tag ' + (dem.lvl === 'High' ? 'good' : dem.lvl === 'Low' ? 'bad' : 'warn') + '">Market Demand: ' + dem.lvl + '</span>' +
+      '<span class="sub">Aam offers list daam ka ' + dem.pct + ' aate hain</span></div>';
     if (lst) {
-      h += '<div class="row"><span class="tag good">Listed: ' + fmt(lst.price) + '</span><span class="sub">' + lst.views + ' logo ne dekhi</span></div>' +
+      h += '<div class="row"><span class="tag good">Listed: ' + fmt(lst.price) + '</span><span class="sub">' + lst.views + ' logo ne dekhi</span>' +
+        (lst.photo ? '<span class="tag">Pro Photos</span>' : '') + '</div>' +
         '<div class="row"><button class="btn green grow" data-act="customerAa" data-uid="' + car.uid + '">Customer Aaya Hai — Offer Suno</button>' +
-        '<button class="btn ghost" data-act="unlist" data-uid="' + car.uid + '">List Hatao</button></div>';
+        '<button class="btn ghost" data-act="unlist" data-uid="' + car.uid + '">List Hatao</button></div>' +
+        (lst.photo ? '' : '<div class="row"><button class="btn ghost sm" data-act="photoBoost" data-uid="' + car.uid + '">Listing Photo Boost — ' + fmt(1000) + ' (zyada + behtar customers)</button></div>');
     } else {
       h += '<div class="row"><input type="number" id="price_' + car.uid + '" value="' + Math.round(mv * 1.05 / 500) * 500 + '" step="500" style="flex:1;min-width:130px">' +
         '<button class="btn grow" data-act="listCar" data-uid="' + car.uid + '">Is Daam Par List Karo</button></div>' +
@@ -1067,11 +1311,31 @@ function viewBank(){
 }
 function viewMore(){
   var h = '<div class="card"><h3>More</h3>' +
-    '<div class="kv"><span>Game version</span><b>' + esc(window.CFS_APP_VERSION || '2.0.0') + '</b></div>' +
-    '<div class="kv"><span>Car database</span><b>' + D.MODELS.length + ' models (Indian)</b></div>' +
+    '<div class="kv"><span>Game version</span><b>' + esc(window.CFS_APP_VERSION || '3.0.0') + '</b></div>' +
+    '<div class="kv"><span>Car database</span><b>' + D.MODELS.length + ' models (Indian + Premium)</b></div>' +
+    '<div class="kv"><span>Level</span><b>' + S.level + (S.level >= 5 ? ' · Huracán unlocked' : ' · Level 5 par Huracán') + '</b></div>' +
     '<div class="kv"><span>Auction hue</span><b>' + (S.auctionsDone || 0) + '</b></div>' +
+    '<div class="kv"><span>Reputation</span><b>' + (S.repCount ? repAvg().toFixed(1) + ' / 5 (' + S.repCount + ' reviews)' : 'Abhi koi review nahi') + '</b></div>' +
+    '<div class="divider"></div><h4>Premium Gold Theme</h4>' +
+    '<div class="row"><button class="btn ' + (S.goldTheme ? '' : 'ghost') + ' sm" data-act="goldTheme">' + (S.goldTheme ? 'Gold Theme ON' : 'Gold Theme Lagao') + '</button>' +
+    '<span class="sub">Poora UI sunehra premium look me</span></div>' +
+    '<div class="divider"></div><h4>Garage View Size</h4>' +
+    '<div class="row">' + VIEW_SIZES.map(function (s) {
+      return '<button class="chipbtn ' + ((S.viewSize || 'full') === s ? 'on' : '') + '" data-act="viewSizeSet" data-vs="' + s + '">' + s.toUpperCase() + '</button>';
+    }).join('') + '</div>' +
+    '<div class="tiny">Hidden karne par 3D view gayab — poori screen lists/panels ke liye. Upar scene par "View" button se bhi badal sakte ho.</div>' +
+    '<div class="divider"></div>' +
     '<div class="row"><button class="btn ghost" data-act="credits">Credits (3D Models)</button>' +
-    '<button class="btn ghost" data-act="howto">Kaise Khelein</button></div>' +
+    '<button class="btn ghost" data-act="howto">Kaise Khelein</button></div></div>';
+  if (S.reviews && S.reviews.length) {
+    h += '<div class="card"><h4>Customer Reviews</h4>';
+    S.reviews.slice(0, 10).forEach(function (r) {
+      h += '<div class="revrow"><span class="stars">' + '★★★★★'.slice(0, r.stars) + '<span style="color:#3a4358">' + '★★★★★'.slice(0, 5 - r.stars) + '</span></span>' +
+        '<span><b>' + esc(r.name) + '</b> · ' + esc(r.car) + '<br><span class="sub">"' + esc(r.line) + '"</span></span></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="card"><h4>Save</h4>' +
     '<div class="divider"></div>' +
     '<div class="sub">Naya game shuru karne par purana save mit jayega.</div>' +
     '<div class="row"><button class="btn red" data-act="reset">Naya Game (Save Reset)</button></div></div>';
@@ -1133,9 +1397,21 @@ function doBundle(uid){
   }
   step();
 }
-function doWash(uid){ var car = myCarByUid(uid); if (!car || car.washed) return;
-  if (!spendCheck(500)) return; pay(500, 'Dhulai'); car.washed = true; car.invested = carInvested(car) + 500;
-  save(); renderTop(); renderPanel(); toast('Gaadi chamak gayi — value thodi badhi'); }
+function doWash(uid, lvl){ var car = myCarByUid(uid); if (!car) return;
+  lvl = lvl || 0;
+  var cost = lvl === 2 ? 6000 : lvl === 1 ? 2500 : 500;
+  var label = lvl === 2 ? 'Ceramic Wash' : lvl === 1 ? 'Premium Detailing' : 'Dhulai';
+  if (lvl === 0 && car.washed && !car.detail) { toast('Basic dhulai pehle se ho gayi hai'); return; }
+  if (lvl > 0 && car.detail === lvl) { toast(label + ' pehle se ho gaya hai'); return; }
+  if (!spendCheck(cost)) return; pay(cost, label); car.washed = true;
+  if (lvl > 0) car.detail = lvl;
+  car.invested = carInvested(car) + cost;
+  save(); renderTop();
+  workAnim(label + ' ho raha hai', 'Mechanic gaadi chamka raha hai…', 2000, async function () {
+    await showCar(car, carTitle(car), 'Chamak gayi'); renderPanel();
+    toast(label + ' ho gaya — value aur offers dono badhenge');
+  });
+}
 function doPaint(uid, ci){ var car = myCarByUid(uid); if (!car) return;
   var m = modelById(car.modelId);
   if (car.colorIdx === ci && car.painted) { toast('Yehi rang pehle se hai'); return; }
@@ -1174,50 +1450,110 @@ function chatHtml(){
     return '<div class="bubble ' + c.who + '">' + esc(c.text) + '</div>';
   }).join('') + '</div>';
 }
-function sellerLine(kind, ctx){
-  var L = {
-    counter:['Itna kam nahi hoga bhai, ' + fmt(ctx) + ' de do, pakka deal.', 'Dekho gaadi dekh lo pehle, ' + fmt(ctx) + ' last samjho.', 'Arre itne me to mai khud rakh lu. ' + fmt(ctx) + ' karo, baat khatam.'],
-    accept:['Chalo, tumne dil se kaha — ' + fmt(ctx) + ' me pakka!', 'Theek hai, ' + fmt(ctx) + ' me le jao. Khush raho!', 'Deal! ' + fmt(ctx) + ' — paisa do, gaadi tumhari.'],
-    reject:['Nahi bhai, itne me to kabadi bhi zyada dega.', 'Ye daam sun ke dil dukhta hai, kuch aur badhao.', 'Mazak kar rahe ho kya? Gaadi ki keemat samjho.'],
-    angry:['Bas, mera time barbad mat karo. Chalta hoon.', 'Itni behes ke baad bhi ye daam? Deal khatam.']
-  };
-  return pick(L[kind] || L.counter);
+/* ============ DIALOGUE ENGINE (Phase 3) ============
+   Banks D.DLG se combinational lines banti hain; B.used se ek negotiation me
+   koi line repeat nahi hoti. Kul combinations: D.DLG_COUNT (crores me). */
+function dlgFill(tpl, ctx){
+  return String(tpl).replace(/\{amt\}/g, fmt(ctx.amt || 0)).replace(/\{ask\}/g, fmt(ctx.ask || 0))
+    .replace(/\{car\}/g, ctx.car || '').replace(/\{part\}/g, ctx.part || '')
+    .replace(/\{cond\}/g, ctx.cond != null ? ctx.cond : '').replace(/\{theme\}/g, ctx.theme || '');
 }
-function custLine(kind, ctx){
-  var L = {
-    counter:['Bhaiya thoda aur kam karo, ' + fmt(ctx) + ' de deta hoon abhi cash.', 'Meri jeb yahi tak hai — ' + fmt(ctx) + ', bolo pakka?', 'Itna mehnga? ' + fmt(ctx) + ' me do to abhi sign karta hoon.'],
-    accept:['Chalo deal pakki — ' + fmt(ctx) + ' me le jata hoon!', 'Theek hai bhaiya, ' + fmt(ctx) + ' — gaadi meri!', 'Pasand aa gayi, ' + fmt(ctx) + ' me final!'],
-    reject:['Itne me to dusri showroom me nayi jaisi mil jayegi.', 'Daam sun ke mann uth gaya, kuch kam karo.', 'Mere budget se bahut upar hai ye.'],
-    pricey:['Daam to aasman par hai bhaiya…', 'Itni mehngi? Market me ye gaadi sasti mil rahi hai.']
-  };
-  return pick(L[kind] || L.counter);
+function dlgPick(bank, key){
+  if (!bank || !bank.length) return '';
+  if (!B) return pick(bank);
+  if (!B.used) B.used = {};
+  var used = B.used[key] = B.used[key] || {};
+  var fresh = bank.filter(function (_, i) { return !used[i]; });
+  if (!fresh.length) { B.used[key] = {}; fresh = bank; }
+  var idx = bank.indexOf(pick(fresh)); used[idx] = 1;
+  return bank[idx];
+}
+function sellerLine(kind, amt){
+  var ctx = { amt:amt, ask:B ? B.ask : 0, theme:B ? B.car.theme : '' };
+  if (kind === 'accept') return dlgFill(dlgPick(D.DLG.sellerAccept, 'sa'), ctx);
+  if (kind === 'reject') return dlgFill(dlgPick(D.DLG.sellerReject, 'sr'), ctx);
+  if (kind === 'angry') return dlgFill(dlgPick(D.DLG.walkaways, 'wa'), ctx);
+  return dlgFill(dlgPick(D.DLG.sellerCounter, 'sc'), ctx);
+}
+function custLine(kind, amt){
+  var ctx = { amt:amt, car:B ? modelById(B.car.modelId).name : '' };
+  if (kind === 'accept') return dlgFill(dlgPick(D.DLG.accepts, 'ca'), ctx);
+  if (kind === 'reject') return dlgFill(dlgPick(D.DLG.rejects, 'cr'), ctx);
+  if (kind === 'pricey') return dlgFill(dlgPick(D.DLG.priceHigh, 'ph'), ctx);
+  if (kind === 'fair') return dlgFill(dlgPick(D.DLG.priceFair, 'pf'), ctx);
+  return dlgFill(dlgPick(D.DLG.counters, 'cc'), ctx);
+}
+function composedOpener(car, cust){
+  var ctx = { car:modelById(car.modelId).name };
+  var lines = [dlgFill(dlgPick(D.DLG.openers, 'op'), ctx), dlgFill(dlgPick(D.DLG.compliments, 'cm'), ctx)];
+  if (car.modelId === 'tarzan' && D.DLG.tarzan) lines.push(dlgFill(dlgPick(D.DLG.tarzan, 'tz'), ctx));
+  var pb = D.DLG.persona[cust.want] || D.DLG.persona.family;
+  lines.push(dlgFill(dlgPick(pb, 'pl' + cust.want), ctx));
+  var diag = D.diagnose(car); var worst = diag[0];
+  if (worst && worst.cond < 55) lines.push(dlgFill(dlgPick(D.DLG.faultGripes, 'fg'),
+    { part:worst.part.name, cond:worst.cond }));
+  return lines;
 }
 /* --- BUY --- */
 function openBuyBargain(car){
   B = { mode:'buy', car:car, ask:car.ask, floor:car.floor, pat:car.sellerPat || 0.6,
-    their:car.ask, mine:null, rounds:0,
-    chat:[{ who:'them', text:'Ye lo gaadi, ' + car.theme + ' hai bas. Daam ' + fmt(car.ask) + ', lena hai to bolo.' },
+    their:car.ask, mine:null, rounds:0, used:{},
+    chat:[{ who:'them', text:dlgFill(dlgPick(D.DLG.sellerOpen, 'so'), { ask:car.ask, theme:car.theme }) },
           { who:'sys', text:car.seller + ' — patience ' + Math.round((car.sellerPat || 0.6) * 100) + '%' }] };
+  if (car.modelId === 'tarzan') B.chat.push({ who:'sys', text:'SPECIAL ONE-OFF: Ye wahi film wali Taarzan hai — collectors iske liye aam daam se kahin zyada dete hain.' });
+  if (modelById(car.modelId).fuel === 'Electric') B.chat.push({ who:'sys', text:'EV gaadi: isme Battery ki condition hi uski BATTERY HEALTH hai — wahi sabse bada kharcha hota hai.' });
   renderBargain();
 }
 function openSellBargain(car){
   var lst = S.listings[car.uid]; if (!lst) return;
   var mv = carValue(car);
-  var cust = pick(D.CUSTOMERS);
-  // Offer LIST price ke hisaab se — kabhi kharid daam se nahi
+  var m = modelById(car.modelId);
+  var isPremCar = m.newPrice >= 2000000 || mv >= 1800000;
+  // Customer chuno — premium gaadi par premium/collector grahak zyada
+  var pool = D.CUSTOMERS.filter(function (c) {
+    return isPremCar ? (c.want === 'premium' || c.want === 'collector' || c.want === 'style' || c.want === 'family')
+                     : (c.want !== 'premium');
+  });
+  var cust = pick(pool.length ? pool : D.CUSTOMERS);
+  // Lowballer: kabhi-kabhi ek, saaf label ke saath; achhi reputation par aadha chance
+  var lowball = false;
+  var lbChance = (S.repCount && repAvg() >= 4.5) ? 0.06 : 0.12;
+  if (!lst.lowballUsed && Math.random() < lbChance) { lowball = true; lst.lowballUsed = true; save(); }
+  if (lowball) cust = { name:'Time-Pass Customer', want:'style', pat:0.3, lines:[] };
+  lst.views += ri(2, 9);
   var ratio = lst.price / Math.max(1, mv);
   var startRatio;
-  if (ratio <= 0.95) startRatio = rnd(0.93, 1.0);
-  else if (ratio <= 1.1) startRatio = rnd(0.85, 0.97);
-  else if (ratio <= 1.3) startRatio = rnd(0.68, 0.85);
-  else startRatio = rnd(0.5, 0.68);
+  if (ratio <= 0.95) startRatio = rnd(0.96, 1.0);
+  else if (ratio <= 1.1) startRatio = rnd(0.92, 0.99);
+  else if (ratio <= 1.3) startRatio = rnd(0.84, 0.92);
+  else startRatio = rnd(0.72, 0.84);
+  if (lst.photo) startRatio = Math.min(1.0, startRatio + 0.02);
+  if (car.detail === 2) startRatio = Math.min(1.0, startRatio + 0.01);
   var offer = Math.round(lst.price * startRatio / 500) * 500;
-  var ceil = Math.round(mv * rnd(0.98, 1.12) / 500) * 500;
-  if (lst.price <= mv * 1.02) ceil = Math.max(ceil, Math.round(lst.price * rnd(0.99, 1.03) / 500) * 500);
+  // Ceiling: persona + bling + photo + reputation ke hisaab se
+  var pf = { family:rnd(0.99, 1.06), mileage:rnd(0.95, 1.02), style:rnd(1.0, 1.1),
+    premium:rnd(1.06, 1.18), collector:(car.year <= 2014 || isPremCar) ? rnd(1.08, 1.25) : rnd(1.0, 1.08),
+    dealer:rnd(0.92, 0.99) }[cust.want] || rnd(0.98, 1.08);
+  var ceil = mv * pf;
+  var bling = blingValue(car);
+  if (bling > 0) {
+    if (cust.want === 'premium' || cust.want === 'style' || cust.want === 'collector') ceil += bling * 0.75;
+    else ceil -= bling * 0.3;
+  }
+  if (lst.photo) ceil *= 1.02;
+  if (S.repCount && repAvg() >= 4.5) ceil *= 1.03;
+  ceil = Math.round(ceil / 500) * 500;
+  if (lst.price <= mv * 1.05) ceil = Math.max(ceil, Math.round(lst.price * rnd(0.97, 1.01) / 500) * 500);
+  if (lowball) { offer = Math.round(lst.price * rnd(0.55, 0.65) / 500) * 500; ceil = Math.round(lst.price * 0.72 / 500) * 500; }
+  offer = Math.min(offer, Math.max(ceil, Math.round(lst.price / 500) * 500));
   B = { mode:'sell', car:car, listPrice:lst.price, mv:mv, cust:cust, pat:cust.pat,
-    their:offer, ceil:ceil, mine:lst.price, rounds:0,
-    chat:[{ who:'them', text:pick(cust.lines) },
-          { who:'them', text: ratio > 1.3 ? custLine('pricey') + ' Mera offer ' + fmt(offer) + ' hai.' : 'Gaadi pasand aayi. Mera offer: ' + fmt(offer) }] };
+    their:offer, ceil:ceil, mine:lst.price, rounds:0, used:{}, lowball:lowball };
+  var chat = composedOpener(car, cust).map(function (t) { return { who:'them', text:t }; });
+  if (ratio > 1.25) chat.push({ who:'them', text:custLine('pricey') });
+  else if (ratio <= 1.05) chat.push({ who:'them', text:custLine('fair') });
+  chat.push({ who:'them', text:'Mera offer: ' + fmt(offer) });
+  if (lowball) chat.push({ who:'sys', text:'Ye customer TIME-PASS lagta hai — iske offers hamesha bahut neeche rahenge. Chaaho to bhaga do, agla customer behtar hoga.' });
+  B.chat = chat;
   renderBargain();
 }
 function renderBargain(){
@@ -1292,6 +1628,7 @@ function buyFinish(price){
   S.cash -= price; addLedger('Gaadi kharidi: ' + carTitle(car), -price);
   car.buyPrice = price; car.invested = price;
   S.market = S.market.filter(function (c) { return c.uid !== car.uid; });
+  S.premMarket = (S.premMarket || []).filter(function (c) { return c.uid !== car.uid; });
   S.myCars.push(car); S.garageUid = car.uid;
   save(); closeModal(); renderTop();
   switchTab('garage');
@@ -1303,41 +1640,60 @@ function sellCounter(v){
   B.chat.push({ who:'me', text:'Mera daam: ' + fmt(v) + '. Gaadi ki condition dekh lo.' });
   var gap = Math.max(1, B.ceil - B.their);
   var acceptP = 0;
-  if (v <= B.ceil) acceptP = 0.4 + 0.45 * (1 - (v - B.their) / gap) + 0.15 * (1 - B.pat);
+  if (v <= B.ceil) {
+    acceptP = 0.55 + 0.4 * (1 - (v - B.their) / gap) + 0.1 * (1 - B.pat);
+    if (v <= B.ceil * 1.03) acceptP = Math.max(acceptP, 0.75);   // ceiling ke 3% ke andar = aksar turant haan
+    if (v <= B.their * 1.05) acceptP = Math.max(acceptP, 0.8);  // unke offer ke bilkul paas counter
+  }
   if (Math.random() < acceptP) {
     B.chat.push({ who:'them', text:custLine('accept', v) });
     renderBargain(); setTimeout(function () { sellFinish(v); }, 650); return;
   }
-  if (v > B.ceil * 1.25) {
-    B.pat -= 0.22;
+  if (v > B.ceil * 1.3) {
+    B.pat -= 0.18;
     B.chat.push({ who:'them', text:custLine('reject', v) });
   } else {
-    var move = Math.max(500, Math.round((Math.min(v, B.ceil) - B.their) * rnd(0.35, 0.55) / 500) * 500);
+    // Customer asal me bargain karta hai: bache hue gap ka 55–75% ek hi kadam me badhta hai
+    var move = Math.max(500, Math.round((Math.min(v, B.ceil) - B.their) * rnd(0.55, 0.75) / 500) * 500);
     B.their = Math.min(B.ceil, B.their + move);
-    B.pat -= 0.13;
+    B.pat -= 0.09;
     if (B.their >= v) { B.chat.push({ who:'them', text:custLine('accept', v) }); renderBargain(); setTimeout(function () { sellFinish(v); }, 650); return; }
     B.chat.push({ who:'them', text:custLine('counter', B.their) });
   }
   if (B.pat <= 0) {
-    B.chat.push({ who:'them', text:'Bas bhaiya, meri jeb yahi tak thi. Chalta hoon.' });
+    B.chat.push({ who:'them', text:dlgFill(dlgPick(D.DLG.walkaways, 'wa'), {}) });
     renderBargain(); setTimeout(function () { closeModal(); renderPanel(); }, 900);
     toast('Customer patience khatm karke chala gaya');
     return;
   }
   renderBargain();
 }
+function recordReview(custName, car, price){
+  var mv = carValue(car); var avg = D.carAvgCondition(car);
+  var stars = 3;
+  if (avg >= 70) stars++; else if (avg < 40) stars--;
+  if (price <= mv * 1.05) stars++; else if (price > mv * 1.25) stars--;
+  if (Math.random() < 0.25) stars += (Math.random() < 0.5 ? -1 : 1);
+  stars = Math.max(1, Math.min(5, stars));
+  S.repSum += stars; S.repCount++;
+  S.reviews.unshift({ stars:stars, line:pick(D.DLG.reviews), name:custName,
+    car:modelById(car.modelId).name, day:S.day });
+  if (S.reviews.length > 20) S.reviews.pop();
+  return stars;
+}
 function sellFinish(price){
   var car = B.car;
   var profit = price - carInvested(car);
+  var stars = recordReview(B.cust ? B.cust.name : 'Customer', car, price);
   S.cash += price; addLedger('Gaadi bechi: ' + carTitle(car), price);
   S.myCars = S.myCars.filter(function (c) { return c.uid !== car.uid; });
   delete S.listings[car.uid];
-  S.sold++; S.totalProfit += profit;
+  S.sold++; S.totalProfit += profit; levelRefresh();
   if (S.garageUid === car.uid) S.garageUid = S.myCars.length ? S.myCars[S.myCars.length - 1].uid : null;
   save(); closeModal(); renderTop();
   if (currentCar && currentCar.uid === car.uid) { var nc = currentGarageCar(); if (nc) showCar(nc, carTitle(nc), 'Tumhari gaadi'); else { carGroup && scene.remove(carGroup); carGroup = null; currentCar = null; setSceneLabel('Garage', 'Gaadi bik gayi'); } }
   curTab = 'sell'; renderTop(); renderPanel();
-  toast('Bik gayi! ' + fmt(price) + ' · Munafa: ' + fmt(profit));
+  toast('Bik gayi! ' + fmt(price) + ' · Munafa: ' + fmt(profit) + ' · Customer review: ' + stars + '/5 star');
 }
 
 /* ================= AUCTION ================= */
@@ -1393,6 +1749,7 @@ function aucTick(){
     }
   });
   var msg = acted ? AUC.leader.name + ' aage — boli ' + fmt(AUC.bid) : 'Sannata… koi boli nahi badha raha';
+  if (acted && Math.random() < 0.45 && D.DLG) msg += ' · ' + pick(D.DLG.auction);
   if (AUC.t <= 0 || alive.length <= 1) { aucFinish(); return; }
   aucRender(msg);
 }
@@ -1406,10 +1763,11 @@ function aucFinish(){
   var fee = Math.round(AUC.bid * AUC.fee / 10) * 10;
   var net = AUC.bid - fee;
   var profit = net - carInvested(car);
+  recordReview(AUC.leader.name + ' (Auction)', car, AUC.bid);
   S.cash += net; addLedger('Auction: ' + carTitle(car) + ' (fees ' + fmt(fee) + ')', net);
   S.myCars = S.myCars.filter(function (c) { return c.uid !== car.uid; });
   delete S.listings[car.uid];
-  S.sold++; S.totalProfit += profit; S.auctionsDone = (S.auctionsDone || 0) + 1;
+  S.sold++; S.totalProfit += profit; S.auctionsDone = (S.auctionsDone || 0) + 1; levelRefresh();
   if (S.garageUid === car.uid) S.garageUid = S.myCars.length ? S.myCars[S.myCars.length - 1].uid : null;
   save(); renderTop();
   aucRender('HAMMER! ' + AUC.leader.name + ' ne jeeti — ' + fmt(AUC.bid) + ' (fees ke baad tumhe ' + fmt(net) + ', munafa ' + fmt(profit) + ')');
@@ -1431,7 +1789,7 @@ function handleAct(ds, el){
   else if (act === 'selPart') { selectXRPart(ds.part); if (!xrayOn) setXray(true); renderPanel(); }
   else if (act === 'work') doWork(uid, ds.part, ds.kind);
   else if (act === 'bundleRepair') doBundle(uid);
-  else if (act === 'wash') doWash(uid);
+  else if (act === 'wash') doWash(uid, parseInt(ds.lvl || '0', 10));
   else if (act === 'paint') doPaint(uid, parseInt(ds.ci, 10));
   else if (act === 'mod') doMod(uid, ds.mod);
   else if (act === 'listCar') {
@@ -1442,9 +1800,20 @@ function handleAct(ds, el){
     save(); renderPanel(); toast('Listed! ' + fmt(price) + ' — ab "Customer Aaya Hai" dabao');
   }
   else if (act === 'unlist') { delete S.listings[uid]; save(); renderPanel(); }
+  else if (act === 'photoBoost') {
+    var lc = myCarByUid(uid); var l2 = S.listings[uid];
+    if (lc && l2 && !l2.photo) {
+      if (!spendCheck(1000)) return;
+      pay(1000, 'Listing photo boost: ' + carTitle(lc)); l2.photo = true; l2.views += 25;
+      save(); renderTop(); renderPanel(); toast('Pro photos lag gaye — ab behtar customers aayenge');
+    }
+  }
   else if (act === 'customerAa') { var cc = myCarByUid(uid); if (cc) { showCar(cc, carTitle(cc), 'Customer aaya hai'); openSellBargain(cc); } }
   else if (act === 'auctionStart') startAuction(uid);
   else if (act === 'loan') takeLoan();
+  else if (act === 'catTab') { garageCat = ds.cat || 'all'; renderPanel(); }
+  else if (act === 'goldTheme') { S.goldTheme = !S.goldTheme; save(); applyViewSize(); renderPanel(); toast(S.goldTheme ? 'Premium Gold Theme ON' : 'Gold Theme OFF'); }
+  else if (act === 'viewSizeSet') { S.viewSize = ds.vs || 'full'; save(); applyViewSize(); renderPanel(); }
   else if (act === 'credits') {
     openModal('<h3>Credits — 3D Models</h3><div class="sub" style="line-height:1.7">' +
       'Car models (CC0): Quaternius, Kay Lousberg — Poly Pizza.<br>' +
@@ -1458,6 +1827,12 @@ function handleAct(ds, el){
       '"Convertible" by Poly by Google, CC BY 3.0.<br>' +
       '"Truck" by sugamo, CC BY 3.0, via Poly Pizza.<br>' +
       '"Taxi" by Jarlan Perez, CC BY 3.0, via Poly Pizza.<br>' +
+      '"Nissan GTR" by David Sirera, CC BY 3.0, via Poly Pizza.<br>' +
+      '"Rolls Royce" by David Sirera, CC BY 3.0, via Poly Pizza.<br>' +
+      '"Ferrari F40" by PuKkBuMXDD, CC BY 3.0, via Poly Pizza.<br>' +
+      '"Camaro ZL1 2017" by Kris Tong, CC BY 3.0, via Poly Pizza.<br>' +
+      '"Cybertruck" by Mobolaji, CC BY 3.0, via Poly Pizza.<br>' +
+      '"Motorcycle" by Corentin Fatus, CC BY 3.0, via Poly Pizza.<br>' +
       'Three.js (MIT). Game ke andar models ko fictional roop me use kiya gaya hai; brand naam sirf data/credit ke liye hain.</div>' +
       '<div class="row"><button class="btn grow" onclick="document.getElementById(\'modalWrap\').classList.remove(\'open\')">Band Karo</button></div>');
   }
@@ -1485,17 +1860,23 @@ document.querySelectorAll('.navbtn').forEach(function (b) {
 $('btnXray').addEventListener('click', function () { setXray(!xrayOn); });
 $('btnExplode').addEventListener('click', function () { setExplode(!explodeOn); });
 $('btnSpin').addEventListener('click', function () { autoSpin = !autoSpin; $('btnSpin').classList.toggle('on', autoSpin); });
+$('btnSize').addEventListener('click', function () { cycleViewSize(); });
 $('modalWrap').addEventListener('click', function (e) { if (e.target === $('modalWrap')) { stopAuction(); closeModal(); } });
 
 load();
 initThree();
+applyViewSize();
 if (!S.market.length) refreshMarket();
+if (!S.premMarket || !S.premMarket.length) { S.premMarket = []; for (var pi = 0; pi < 3; pi++) S.premMarket.push(genMarketCar(true)); save(); }
 if (S.day < 1) S.day = 1;
 renderTop();
 switchTab(S.myCars.length ? 'garage' : 'market');
 var first = currentGarageCar() || S.market[0];
 if (first) showCar(first, carTitle(first), S.myCars.length ? 'Tumhari gaadi' : 'Market deal');
-window.__CFS = { get S() { return S; }, D:D, showCar:showCar, setXray:setXray };
+window.__CFS = { get S() { return S; }, D:D, showCar:showCar, setXray:setXray,
+  get B() { return B; }, get carRefs() { return carRefs; },
+  openSellBargain:openSellBargain, sellCounter:sellCounter, openBuyBargain:openBuyBargain,
+  cycleViewSize:cycleViewSize, doMod:doMod, genMarketCar:genMarketCar, carValue:carValue };
 </script>
 </body>
 </html>

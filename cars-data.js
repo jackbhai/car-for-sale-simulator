@@ -6,6 +6,7 @@ window.CFS_DATA = (function () {
   var SEG_GLB = { hatch:'hatch.glb', hatch2:'hatch2.glb', sedan:'sedan.glb', suv:'suv.glb',
     jeep:'jeep.glb', mpv:'van.glb', pickup:'pickup.glb', sports:'sports.glb',
     sports2:'sports2.glb', premium:'rangerover.glb', rx7:'rx7.glb', muscle:'charger.glb',
+    conv:'convertible.glb', bike:'bike.glb',
     humvee:'humvee.glb', rally:'rally1.glb', taxi:'taxi.glb', truck:'truck.glb' };
   var SEG_DIMS = {
     hatch:{L:3.6,W:1.6,H:1.05,cabinL:1.75,cabinH:0.5,wheelR:0.31,clearance:0.16,cabinBack:0.58},
@@ -23,6 +24,8 @@ window.CFS_DATA = (function () {
     humvee:{L:4.7,W:2.1,H:1.5,cabinL:2.4,cabinH:0.7,wheelR:0.44,clearance:0.35,cabinBack:0.45,boxy:true},
     rally:{L:4.2,W:1.8,H:1.05,cabinL:1.9,cabinH:0.5,wheelR:0.34,clearance:0.18,cabinBack:0.55,sport:true},
     taxi:{L:4.4,W:1.72,H:1.02,cabinL:2.1,cabinH:0.48,wheelR:0.33,clearance:0.15,cabinBack:0.52},
+    conv:{L:4.0,W:1.78,H:0.85,cabinL:1.6,cabinH:0.3,wheelR:0.33,clearance:0.13,cabinBack:0.62,sport:true},
+    bike:{L:2.1,W:0.6,H:0.75,cabinL:0.6,cabinH:0.2,wheelR:0.31,clearance:0.14,cabinBack:0.5,sport:true},
     truck:{L:5.4,W:2.0,H:1.7,cabinL:1.4,cabinH:0.6,wheelR:0.42,clearance:0.3,cabinBack:0.3,boxy:true}
   };
 
@@ -98,8 +101,44 @@ window.CFS_DATA = (function () {
     ['humvee','Hummer H1 (Import)','Hummer','humvee',9000000,6596,205,7,1.0,[[Ds,A,1,'Alpha']]],
     ['rangerover','Range Rover (Import)','Land Rover','premium',8500000,2995,340,10,1.02,[[P,A,1,'HSE']]],
     ['rallygt','Rally Champion GT (Import)','Import Special','rally',2200000,1998,300,11,1.08,[[P,M,1,'WRC Spec']]],
+    ['supra','Toyota GR Supra (Import)','Toyota','sports2',8500000,2998,387,11,1.12,[[P,A,1,'RZ 3.0 AT']]],
+    ['mustang','Ford Mustang GT (Import)','Ford','muscle',7500000,5038,486,9,1.06,[[P,A,1,'GT Fastback']]],
+    ['sclass','Mercedes-Benz S-Class','Mercedes-Benz','sedan',11500000,2999,367,13,0.98,[[P,A,1,'S 350d']]],
+    ['mx5','Mazda MX-5 Convertible (Import)','Mazda','conv',3800000,1998,181,14,1.04,[[P,M,1,'Roadster']]],
+    ['gtr','Nissan GT-R R35 (Import)','Nissan','sports',21200000,3799,565,9,1.14,[[P,A,1,'Premium']], false, null, 'gtr.glb'],
+    ['ghost','Rolls-Royce Ghost','Rolls-Royce','sedan',34000000,6592,563,10,1.02,[[P,A,1,'Black Badge']], false, null, 'rolls.glb'],
+    ['f40','Ferrari F40 (Classic)','Ferrari','sports',200000000,2936,478,8,1.28,[[P,M,1,'Berlinetta']], false, 'prem', 'f40.glb'],
+    ['camaro','Chevrolet Camaro ZL1 (Import)','Chevrolet','muscle',11000000,6162,455,9,1.03,[[P,A,1,'ZL1']], false, null, 'camaro.glb'],
+    ['cybertruck','Tesla Cybertruck (EV)','Tesla','pickup',9000000,0,600,0,1.05,[['Electric',A,1,'Dual Motor AWD']], false, null, 'cybertruck.glb'],
+    ['p911','Porsche 911 Carrera (Import)','Porsche','sports2',19900000,2981,394,11,1.09,[[P,A,1,'Carrera PDK']]],
+    ['taycan','Porsche Taycan (EV)','Porsche','sedan',16100000,0,408,0,1.0,[['Electric',A,1,'4S']]],
+    ['urus','Lamborghini Urus','Lamborghini','premium',41800000,3996,650,8,1.04,[[P,A,1,'V8']], false, 'prem'],
+    ['ducati','Premium Sports Bike (Import)','Bike Special','bike',2750000,998,180,14,1.06,[[P,M,1,'Superbike']], false, 'prem'],
+    ['tarzan','Taarzan — The Wonder Car','Bollywood Special','sports',2500000,1998,165,12,1.3,[[P,M,1,'Film Special (One-Off)']], false, 'prem'],
+    ['model3','Tesla Model 3 (EV)','Tesla','sedan',5000000,0,283,0,1.0,[['Electric',A,1,'Long Range']]],
+    ['models','Tesla Model S (EV)','Tesla','sedan',9500000,0,670,0,1.02,[['Electric',A,1,'Plaid-class']]],
+    ['be6','Mahindra BE 6 (EV)','Mahindra','suv',2690000,0,286,0,1.03,[['Electric',A,1,'Pack Three 79kWh']]],
+    ['m4','BMW M4 Competition (Import)','BMW','sports2',15300000,2993,510,10,1.05,[[P,A,1,'Competition']]],
+    ['series7','BMW 7 Series','BMW','sedan',18200000,2998,381,12,0.97,[[P,A,1,'740i M Sport']]],
+    ['amggt','Mercedes-AMG GT (Import)','Mercedes-Benz','sports2',30000000,3982,585,9,1.03,[[P,A,1,'GT 63']]],
+    ['rs6','Audi RS6 Avant (Import)','Audi','sports',20700000,3996,600,9,1.04,[[P,A,1,'Performance']]],
+    ['etrongt','Audi e-tron GT (EV)','Audi','sedan',19200000,0,530,0,1.0,[['Electric',A,1,'RS-class']]],
+    ['continental','Bentley Continental GT (Import)','Bentley','sports2',60000000,5998,650,9,1.01,[[P,A,1,'W12 Speed']]],
+    ['vantage','Aston Martin Vantage (Import)','Aston Martin','sports2',39900000,3982,665,10,1.02,[[P,A,1,'V8']]],
+    ['roma','Ferrari Roma (Import)','Ferrari','sports2',37600000,3855,620,10,1.04,[[P,A,1,'V8']]],
+    ['mc720','McLaren 720S (Import)','McLaren','sports2',46500000,3994,720,9,1.03,[[P,A,1,'Performance']]],
     ['huracan','Lamborghini Huracán','Lamborghini','sports2',37000000,5204,610,8,1.0,[[P,A,1,'EVO']], true]
   ];
+
+  // Phase-4 physics helpers: segment ke hisaab se weight base, drivetrain, top-speed cap
+  var SEG_WEIGHT = { hatch:920, hatch2:1020, sedan:1220, suv:1520, jeep:1750, mpv:1580, pickup:1750,
+    sports:1330, sports2:1380, premium:2150, rx7:1280, muscle:1650, humvee:2600, rally:1250, taxi:1200, truck:3200, conv:1150, bike:200 };
+  var SEG_DRIVE = { jeep:'4x4', premium:'AWD', humvee:'4x4', pickup:'4x4', sports:'RWD', sports2:'RWD',
+    rx7:'RWD', muscle:'RWD', rally:'AWD', conv:'RWD', bike:'RWD', suv:'FWD' };
+  var SEG_TOPCAP = { hatch:175, hatch2:195, sedan:215, suv:205, jeep:180, mpv:180, pickup:170,
+    sports:290, sports2:320, premium:250, rx7:250, muscle:290, humvee:160, rally:240, taxi:190, truck:140, conv:220, bike:299 };
+  var DRIVE_OVERRIDE = { gtr:'AWD', taycan:'AWD', etrongt:'AWD', rs6:'AWD', continental:'AWD',
+    urus:'AWD', be6:'RWD', model3:'RWD', models:'AWD', supra:'RWD', p911:'RWD', m4:'RWD', cybertruck:'AWD', ghost:'AWD' };
 
   var MODELS = [];
   FAMILIES.forEach(function (f) {
@@ -108,12 +147,16 @@ window.CFS_DATA = (function () {
         id: i === 0 ? f[0] : f[0] + '_' + i,
         name: f[1] + (f[9].length > 1 ? ' ' + v[3] : (v[3] ? ' ' + v[3] : '')),
         brand: f[2], type: f[3], seg: f[3],
-        glb: SEG_GLB[f[3]], dims: SEG_DIMS[f[3]],
+        glb: f[12] || SEG_GLB[f[3]], dims: SEG_DIMS[f[3]],
         newPrice: Math.round(f[4] * v[2] / 1000) * 1000,
-        engine: f[5] + 'cc ' + v[0], cc: f[5], bhp: f[6],
-        mileage: f[7] + ' kmpl', kmpl: f[7], fuel: v[0], gear: v[1],
+        engine: v[0] === 'Electric' ? 'Electric Motor' : f[5] + 'cc ' + v[0], cc: f[5], bhp: f[6],
+        mileage: v[0] === 'Electric' ? 'Full charge range' : f[7] + ' kmpl', kmpl: f[7], fuel: v[0], gear: v[1],
         resale: f[8], paintCost: Math.max(6000, Math.round(f[4] * 0.012 / 500) * 500),
-        locked: !!f[10]
+        locked: !!f[10], premOnly: f[11] === 'prem',
+        // Phase-4 ready physics data (sirf data hai — driving abhi NAHI hai):
+        weight: Math.round((SEG_WEIGHT[f[3]] || 1200) + f[5] * 0.06),
+        drive: DRIVE_OVERRIDE[f[0]] || SEG_DRIVE[f[3]] || 'FWD',
+        topSpeed: Math.min(SEG_TOPCAP[f[3]] || 240, Math.round(115 + f[6] * 0.38))
       });
     });
   });
@@ -140,6 +183,13 @@ window.CFS_DATA = (function () {
     { id:'steering',  name:'Steering + Rack',    pct:0.024, min:3000,  fault:'Steering me play — rack ghis gaya', xr:null },
     { id:'body',      name:'Body Denting (Shell)', pct:0.045, min:5000, fault:'Body me jung aur bade-bade dent', xr:null }
   ];
+  // Parts ki 3 categories (Retro Garage pattern): Engine / Chassis / Body
+  var PART_CAT = { engine:'engine', pistons:'engine', gearbox:'engine', clutch:'engine',
+    battery:'engine', radiator:'engine', exhaust:'engine', ac:'engine',
+    brakes:'chassis', suspension:'chassis', wheels:'chassis', steering:'chassis',
+    headlight:'body', bumper:'body', bonnet:'body', doors:'body', boot:'body', seats:'body', body:'body' };
+  PARTS.forEach(function (p) { p.cat = PART_CAT[p.id] || 'engine'; });
+
   // X-Ray extra visual parts (condition kisi PART se judti hai)
   var XR_EXTRA = [
     { glb:'turbo', part:'engine', label:'Turbo' },
@@ -177,7 +227,10 @@ window.CFS_DATA = (function () {
     { name:'Taxi Driver Salim', want:'mileage', pat:0.7, lines:['Taxi me chalegi, mileage aur mazbooti sabse upar.','Roz 200 km chalegi, engine pakka hona chahiye.'] },
     { name:'Show-off Rohan', want:'style', pat:0.35, lines:['Mohalle me sabse alag dikhni chahiye.','Paisa masla nahi — par discount to banta hai.'] },
     { name:'Samajhdar Verma Ji', want:'family', pat:0.8, lines:['Har part check karke lunga, condition sahi to daam sahi dunga.','Paper aur condition saaf ho, bas.'] },
-    { name:'Pehli Gaadi Wala Nikhil', want:'mileage', pat:0.5, lines:['Meri pehli gaadi hai, sasti aur bharosemand chahiye.','EMI par lunga, zyada mehngi nahi chalegi.'] }
+    { name:'Pehli Gaadi Wala Nikhil', want:'mileage', pat:0.5, lines:['Meri pehli gaadi hai, sasti aur bharosemand chahiye.','EMI par lunga, zyada mehngi nahi chalegi.'] },
+    { name:'Premium Buyer Kapoor Sahab', want:'premium', pat:0.5, lines:['Mujhe best of the best chahiye — daam ki chinta mat karo, quality dikhao.','Gaadi me class honi chahiye, mehmaan-nawazi wali feel.'] },
+    { name:'Collector Malhotra Ji', want:'collector', pat:0.65, lines:['Purani aur rare gaadiyon ka shauk hai mujhe, original haalat wali mile to sona.','Collection me ek aur badh jayegi — condition asli honi chahiye.'] },
+    { name:'NRI Sharma (Chhutti Par Aaya)', want:'premium', pat:0.4, lines:['Ek mahine ke liye India aaya hoon, acchi gaadi chahiye turant.','Wapas jaane se pehle bech dunga, resale wali lena hai.'] }
   ];
 
   var FAULT_THEMES = [
@@ -208,13 +261,15 @@ window.CFS_DATA = (function () {
     return v;
   }
   var MOD_VALUE = { alloys:9000, spoiler:6000, neon:5000, exhaust:11000, seats:12000,
-    sunroof:22000, liftkit:16000, music:10000, turbo:26000, coating:8000 };
+    sunroof:22000, liftkit:16000, music:10000, turbo:26000, coating:8000,
+    goldtrim:38000, goldwheels:52000, goldfull:130000, chrome:15000, diamondcut:20000,
+    leather:30000, starlight:24000, ambient:7000, sound:18000 };
   function valueOf(car) {
     var avg = carAvgCondition(car);
     var v = car.book * (0.42 + 0.58 * avg / 100);
     v += modsValue(car) * (0.5 + 0.5 * avg / 100);
     if (car.painted) v *= 1.05;
-    if (car.washed) v *= 1.015;
+    if (car.detail === 2) v *= 1.05; else if (car.detail === 1) v *= 1.03; else if (car.washed) v *= 1.015;
     return Math.round(v / 500) * 500;
   }
   function partNewCost(car, part) {
@@ -228,7 +283,133 @@ window.CFS_DATA = (function () {
     }).sort(function (a, b) { return a.cond - b.cond; });
   }
 
-  return { MODELS:MODELS, PARTS:PARTS, PAINTS:PAINTS, SELLERS:SELLERS,
+  /* ============ DIALOGUE ENGINE BANKS (Phase 3) ============
+     Combinational generation: har negotiation me opener x compliment x persona-line
+     x counter-template x price-reaction x accept/reject lines multiply hote hain.
+     Kul unique combinations DLG_COUNT me computed hai (neeche). */
+  var DLG = {
+    openers: [
+      'Namaste bhaiya, gaadi dekhne aaya hoon.','Sunno, ye wali gaadi kitne ki hai aakhir?','Bhaiya, bahut din se aisi gaadi dhoondh raha tha.',
+      'Gaadi to door se hi chamak rahi hai, paas aake dekh lu?','Mere dost ne bheja hai, kaha acchi deal milegi yahan.',
+      'Time kam hai mere paas, seedhi baat karte hain.','Pehle gaadi ghuma ke dikhao, phir daam ki baat.',
+      'Suna hai aapke paas best gaadiyan milti hain.','Budget ready hai, bas gaadi pasand aa jaye.',
+      'Kal hi mera purana wala bik gaya, ab ye lene ka mann hai.','Showroom ghumte-ghumte yahan aaya, ye wali ruk gayi nazar me.',
+      'Ghar walo ne kaha hai soch ke lena — par ye to dil aa gaya.','Test jaisi feel le lu pehle? Baith ke dekh lu andar?',
+      'Aap hi batao, ye gaadi mere layak hai ya nahi?'
+    ],
+    compliments: [
+      '{car} ka rang to kamaal ka hai!','{car} ki shakal dekh ke hi mann bhar gaya.','Is {car} ki awaaz sun ke lagta hai engine jaan-daar hai.',
+      '{car} ke tyre bilkul naye jaise lag rahe hain.','Andar baitha to {car} me mehmaan-nawazi wali feel aayi.',
+      '{car} ka dashboard bilkul saaf-suthra hai.','Ye {car} mohalle me khadi ho to sabki nazar jayegi.',
+      '{car} ki body line bilkul seedhi hai, kahin dent nahi dikha.','Is {car} ki seat itni comfortable — lambi drive ka maza ayega.',
+      '{car} ka boot space ghar ke samaan ke liye perfect hai.','Headlight ki roshni dekh ke raat ki chinta khatam.',
+      '{car} me baithte hi nayi gaadi wali khushboo aa rahi hai.'
+    ],
+    faultGripes: [
+      'Par ye {part} ki haalat dekh kar dil baith gaya — sirf {cond}% bacha hai.','Ek baat kharab lagi — {part} bas {cond}% hai, ye to kabhi bhi dhoka de sakta hai.',
+      'Bhaiya sach batao, {part} {cond}% par hai, iska kharcha kaun dega?','{part} ki ye haalat ({cond}%) dekh ke daam me katauti to banti hai.',
+      'Maine notice kiya — {part} kamzor hai, {cond}% se zyada nahi chalega.','Gaadi acchi hai par {part} ka kaam karwana padega, {cond}% hi bacha hai.',
+      '{part} wala masla chhupaya nahi ja sakta — {cond}% condition saaf dikh rahi hai.','Agar {part} ({cond}%) raaste me jawab de gaya to?'
+    ],
+    priceHigh: [
+      'Daam sun ke to hosh ud gaye bhaiya!','Itne me to doosri showroom me isse acchi mil jayegi.',
+      'Aap to aasman ke daam maang rahe ho.','Meri jeb itni gehri nahi hai bhaiya.',
+      'Daam thoda zameen par lao, phir baat banegi.','Itna mehnga? Gaadi hai ya sona?',
+      'Online rate check kiya tha maine — wahan kam hai.','Ghar wale sunenge to has padenge is daam par.',
+      'Thoda sa to reham karo naye grahak par.','Daam me itna farak — kuch to kam karna padega.'
+    ],
+    priceFair: [
+      'Daam to theek-thaak lagaya hai tumne.','Chalo daam me zyada behes nahi, bas thodi si gunjaish kar do.',
+      'Rate bazaar jaisa hi hai, maan gaya.','Daam sun ke laga deal ho sakti hai.',
+      'Theek hai, daam wajib hai — bas mera bhi thoda khayal rakho.','Is daam par baat aage badh sakti hai.'
+    ],
+    priceLow: [
+      'Arre wah, daam to bada pyara lagaya hai!','Itne saste me? Kuch gadbad to nahi gaadi me?',
+      'Daam sun ke hi mann khush ho gaya.','Ye rate to doston wala hai, shukriya bhaiya.'
+    ],
+    counters: [
+      'Meri taraf se {amt} — abhi cash deta hoon, pakka bolo.','{amt} de deta hoon, isse ek paisa upar nahi ja paunga.',
+      'Chalo beech ka raasta — {amt}, na tumhara na mera.','{amt} final samjho meri taraf se, haath milao.',
+      'Jeb khaali karke {amt} tak aa sakta hoon.','{amt} — aur gaadi ki ek dhulai meri taraf se mat maangna phir!',
+      'Dekho, {amt} de raha hoon dil se. Maan jao.','{amt} me do to abhi kagaz banwao.',
+      'Meri aakhri koshish — {amt}. Iske aage kadam nahi badhega.','{amt} sun lo, soch ke batao — mai chai peeke aata hoon.',
+      'Thoda sa aur dil bada kiya maine — {amt}, ab bolo.','{amt} me deal lock karte hain, zyada khichatani acchi nahi.',
+      'Ghar phone karke pooch liya — {amt} tak ki chhoot mili hai.','{amt} — isme tumhara bhi fayda hai, mera bhi.'
+    ],
+    accepts: [
+      'Chalo deal pakki! {amt} me gaadi meri.','Haath milao bhaiya — {amt} final!',
+      'Maan gaya tumhari baat — {amt} me le jata hoon.','Dil khush kar diya — {amt} me pakka!',
+      'Theek hai, {amt} — kagaz lao, sign karta hoon.','Chalo, behes khatam — {amt} me deal done.',
+      'Tum jeete bhaiya, {amt} me final.','Is daam par mana karna bewakoofi hogi — {amt} pakka!',
+      'Gaadi bhi pasand, daam bhi manzoor — {amt}!','Chalo aaj ka din shubh hai — {amt} me le chala.'
+    ],
+    rejects: [
+      'Nahi bhaiya, itne me baat nahi banegi.','Mera budget yahan khatm hota hai, chalta hoon.',
+      'Sochna padega — itna upar nahi ja sakta.','Dil to hai par jeb mana kar rahi hai.',
+      'Koi aur gaadi dikhao isse sasti wali.','Abhi nahi — daam ghato to wapas aaunga.',
+      'Maza nahi aaya daam me, rehne do.','Ghar walo se pooch ke aata hoon (shayad hi aau).'
+    ],
+    walkaways: [
+      'Bas, mera sabr jawab de gaya. Chalta hoon.','Itni behes ke baad bhi nahi — deal khatam.',
+      'Time barbad ho gaya mera. Ram Ram.','Tum apni gaadi rakho, mai chala.'
+    ],
+    persona: {
+      family: ['Family ke liye chahiye — safety sabse pehle.','Baccho ke school aur ghumne ka kaam hai.','Biwi ne kaha hai bharosemand gaadi lena.','Boot me poora samaan aana chahiye.','Mileage accha ho to ghar ka budget bacha rahega.','Airbag aur brake pakke hone chahiye.','Dadi ko bhi baithna hai — seat aaram-dayak ho.','Har mahine gaon jana hota hai, mazboot gaadi chahiye.'],
+      mileage: ['Taxi me chalegi — mileage hi sab kuch hai.','Roz 200 km ka hisaab hai, engine pakka chahiye.','CNG jaisi kamai wali gaadi banao.','Permit aur paper saaf hone chahiye.','Maintenance sasta pade to hi kamai bachegi.','Tyre aur brake mazboot — sawari ki jaan ka sawal hai.','AC chalna chahiye, sawari khush to rating khush.','Raat ki duty bhi hoti hai — light pakki honi chahiye.'],
+      style: ['Dikhne me full attitude hona chahiye!','Dost log dekh ke jal jaye aisi gaadi do.','Rang chamakta ho, photo me mast aaye.','Music system dum-daar hona chahiye.','Alloy aur look hi to sab hai mere liye.','College me entry maarni hai is gaadi se.','Purani ho par purani lage nahi.','Neeche wali light (neon) lagi ho to aur maza.'],
+      premium: ['Mujhe class chahiye, sasta sauda nahi.','Gaadi me woh baat ho jo bheed me alag dikhe.','Interior ki quality par koi compromise nahi.','Gold jaisi finishing ho to dil khush.','Mere mehmano ko impress karna hai.','Daam zyada ho par cheez rajaon wali ho.','Service record saaf ho — premium gaadi, premium hisaab.','Ye gaadi meri image se match honi chahiye.'],
+      collector: ['Original haalat wali gaadi ki keemat samajhta hoon mai.','Ye model ab milta kahan hai — rare cheez hai.','Collection me ye khaali jagah bharegi.','Purane zamane ki shaan hai is gaadi me.','Engine number matching ho to daam aur dunga.','Isko sambhal ke rakhunga — museum jaisi dekhbhal hogi.','Saal purani hai isiliye to khaas hai.','Aisi gaadi dobara nahi milegi, ye mai jaanta hoon.'],
+      dealer: ['Mai bhi isi line me hoon — dealer ko dealer wala rate do.','Aage bechna hai mujhe, margin rakho thoda.','Wholesale rate lagega to do gaadi le lu.','Condition jo hai so hai, daam usi hisaab ka.']
+    },
+    sellerOpen: [
+      'Ye lo gaadi, {theme} hai bas. Daam {ask}, lena hai to bolo.','Gaadi saamne khadi hai, dekh lo pehle — daam {ask}.',
+      'Bhai, {ask} se ek rupya kam nahi socha tha maine.','Purani hai par dil ki hai — {ask} me de raha hoon.',
+      'Jaldi nikaalni hai gaadi, {ask} lagaya hai.','Dekho pehle test karke, daam {ask} baad me behes karna.',
+      'Gaadi ki haalat jo hai saamne hai — {ask} final jaisa hi hai.','Do log aur dekh ke gaye hain, {ask} me jo pehle de de uski.',
+      'Kabadi to {ask} se kam de raha tha, tum grahak ho isliye bata raha hoon.','{ask} — isme mera bhi dil dukha hai itna kam lagate hue.'
+    ],
+    sellerCounter: [
+      'Itna kam nahi hoga bhai, {amt} de do, pakka deal.','Dekho gaadi dekh lo pehle, {amt} last samjho.',
+      'Arre itne me to mai khud rakh lu. {amt} karo, baat khatam.','Dil par patthar rakh ke {amt} — isse neeche mat girao.',
+      'Tum grahak acche lage, isliye {amt} tak aaya hoon.','{amt} me de dunga, par ek shart — abhi cash.',
+      'Behen-bhai wala rate — {amt}, ab zyada mat khicho.','{amt} sun ke mera mann to nahi, par deal ke liye maan raha hoon.',
+      'Aakhri daam {amt} — iske baad mai chup ho jaunga.','{amt} karo aur gaadi le jao, khush raho.',
+      'Maine bhi loan chukana hai — {amt} se kam me ghaata hoga.','Chalo tumhare liye khaas — {amt} final.'
+    ],
+    sellerAccept: [
+      'Chalo, tumne dil se kaha — {amt} me pakka!','Theek hai, {amt} me le jao. Khush raho!',
+      'Deal! {amt} — paisa do, gaadi tumhari.','Tumhari kismat acchi hai, {amt} me maan gaya mai.',
+      'Chalo grahak khush to hum khush — {amt} final.','{amt} me de di — ab iski dekhbhal acche se karna.'
+    ],
+    sellerReject: [
+      'Nahi bhai, itne me to kabadi bhi zyada dega.','Ye daam sun ke dil dukhta hai, kuch aur badhao.',
+      'Mazak kar rahe ho kya? Gaadi ki keemat samjho.','Itne me to sirf tyre aayenge iske.',
+      'Tum time-pass karne aaye ho lagta hai.','Daam thoda izzat wala lagao phir baat karte hain.'
+    ],
+    auction: [
+      'Boli garam ho rahi hai!','Ye wala peeche hatne wala nahi lagta!','Waah, do bidders me jung chhid gayi!',
+      'Hammer girne wala hai…','Is gaadi par to sabki nazar hai!','Boli aasman chhoo rahi hai!',
+      'Ek aur boli — kaun dega zyada?','Jeb dhili ho rahi hai bidders ki!','Aakhri mauka, boli badhao!',
+      'Collector sahab chup baithe hain — bada daav khelenge lagta hai.','Ye boli to record tod degi!','Sannata chha gaya — sab saans roke baithe hain.'
+    ],
+    tarzan: [
+      'Arre! Ye to wahi Taarzan wali gaadi hai! Film wali!','Bachpan ki yaadein taaza ho gayi — ye wahi wonder car hai!',
+      'Ye gaadi to khud chalti thi film me! Asli me dekh ke dil khush.','Taarzan! Iske liye to mai kuch bhi de du, ye sirf gaadi nahi, jazbaat hai.',
+      'Mere bacche is gaadi ke deewane hain — ye wahi wali hai na?'
+    ],
+    reviews: [
+      'Gaadi jaisi boli thi waisi hi nikli — 5 star dealer!','Daam me thoda khicha gaya par gaadi solid hai.',
+      'Dealer ne saari kharabiyaan pehle hi bata di thi, imaandaar banda.','Gaadi leke ghar gaya, sab khush hain. Shukriya!',
+      'Ek part jald kharab ho gaya, par dealer ne baat suni.','Agli gaadi bhi yahin se lunga, bharosa ban gaya.',
+      'Behes bahut hui par ant me deal acchi mili.','Gaadi ki condition photo se bhi acchi nikli!'
+    ]
+  };
+  // Unique combination count (ek aam 3-round negotiation ke saare sambhav raaste):
+  var DLG_COUNT = DLG.openers.length * DLG.compliments.length * 8 /*persona avg*/ *
+    DLG.counters.length * (DLG.priceHigh.length + DLG.priceFair.length + DLG.priceLow.length) *
+    (DLG.accepts.length + DLG.rejects.length);
+
+  return { MODELS:MODELS, PARTS:PARTS, PAINTS:PAINTS, SELLERS:SELLERS, DLG:DLG, DLG_COUNT:DLG_COUNT,
            CUSTOMERS:CUSTOMERS, FAULT_THEMES:FAULT_THEMES, XR_EXTRA:XR_EXTRA,
            bookValue:bookValue, valueOf:valueOf, carAvgCondition:carAvgCondition,
            partNewCost:partNewCost, diagnose:diagnose, MOD_VALUE:MOD_VALUE };
